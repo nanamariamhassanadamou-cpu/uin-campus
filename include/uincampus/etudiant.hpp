@@ -3,10 +3,18 @@
 #include "uincampus/note.hpp"
 #include "uincampus/regles.hpp"
 #include "uincampus/ue.hpp"
+#include <initializer_list>
 #include <string>
 #include <vector>
 
 namespace uin {
+
+/// Identité civile d'un étudiant (agrégat à initialiser avec des initialiseurs désignés).
+struct Identite {
+    std::string matricule;
+    std::string nom;
+    std::string prenom;
+};
 
 /// Note obtenue par un étudiant dans une UE.
 struct ResultatUE {
@@ -19,11 +27,15 @@ struct ResultatUE {
 class Etudiant {
 public:
     /// @throws std::invalid_argument si le matricule, le nom ou le prénom est vide
-    Etudiant(std::string matricule, std::string nom, std::string prenom);
+    explicit Etudiant(Identite identite);
 
-    [[nodiscard]] const std::string& matricule() const { return matricule_; }
-    [[nodiscard]] const std::string& nom() const { return nom_; }
-    [[nodiscard]] const std::string& prenom() const { return prenom_; }
+    /// Étudiant et ses premiers résultats (un résultat en double remplace le précédent).
+    /// @throws std::invalid_argument si l'identité est invalide
+    Etudiant(Identite identite, std::initializer_list<ResultatUE> resultats);
+
+    [[nodiscard]] const std::string& matricule() const { return identite_.matricule; }
+    [[nodiscard]] const std::string& nom() const { return identite_.nom; }
+    [[nodiscard]] const std::string& prenom() const { return identite_.prenom; }
     [[nodiscard]] std::string nomComplet() const;
 
     /// Enregistre la note obtenue dans une UE.
@@ -47,9 +59,7 @@ public:
     [[nodiscard]] Mention mention() const;
 
 private:
-    std::string matricule_;
-    std::string nom_;
-    std::string prenom_;
+    Identite identite_;
     std::vector<ResultatUE> resultats_;
 };
 

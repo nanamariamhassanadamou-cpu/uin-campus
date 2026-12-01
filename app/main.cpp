@@ -7,6 +7,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 
 namespace {
 
@@ -76,11 +77,19 @@ void afficherReleve(const uin::Etudiant& etudiant) {
 
 [[nodiscard]] uin::UE saisirUE(int numero) {
     std::cout << std::format("\nUE {}\n", numero);
+    std::string code = uin::lireTexteNonVide("  Code : ");
+    std::string intitule = uin::lireTexteNonVide("  Intitulé : ");
+    const int credits = uin::lireEntier("  Crédits (1 à 30) : ", 1, 30);
+    const int coefficient =
+        uin::lireEntier("  Coefficient (1 à 10, 0 égal aux crédits) : ", 0, 10);
+    if (coefficient == 0) {
+        return uin::UE{std::move(code), std::move(intitule), credits};
+    }
     return uin::UE{
-        uin::lireTexteNonVide("  Code : "),
-        uin::lireTexteNonVide("  Intitulé : "),
-        uin::lireEntier("  Crédits (1 à 30) : ", 1, 30),
-        static_cast<double>(uin::lireEntier("  Coefficient (1 à 10) : ", 1, 10)),
+        std::move(code),
+        std::move(intitule),
+        credits,
+        static_cast<double>(coefficient),
     };
 }
 
@@ -98,11 +107,11 @@ int main(int argc, char* argv[]) {
 
     try {
         std::cout << std::format("UIN-Campus {} — Relevé d'un étudiant\n\n", uin::version());
-        const std::string matricule = uin::lireTexteNonVide("Matricule : ");
-        const std::string nom = uin::lireTexteNonVide("Nom : ");
-        const std::string prenom = uin::lireTexteNonVide("Prénom : ");
-
-        uin::Etudiant etudiant{matricule, nom, prenom};
+        uin::Etudiant etudiant{{
+            .matricule = uin::lireTexteNonVide("Matricule : "),
+            .nom = uin::lireTexteNonVide("Nom : "),
+            .prenom = uin::lireTexteNonVide("Prénom : "),
+        }};
 
         const int nbUE = uin::lireEntier("Nombre d'UE (1 à 30) : ", 1, 30);
         for (int i{1}; i <= nbUE; ++i) {
