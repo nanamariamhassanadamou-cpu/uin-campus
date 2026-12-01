@@ -1,10 +1,7 @@
-#include "uincampus/calculs.hpp"
-#include "uincampus/regles.hpp"
-#include "uincampus/saisie.hpp"
-#include "uincampus/version.hpp"
+#include "uincampus/uincampus.hpp"
 #include <cstdlib>
 #include <format>
-#include <print>
+#include <iostream>
 #include <span>
 #include <string>
 #include <string_view>
@@ -15,13 +12,13 @@ namespace {
 enum class Action { Continuer, QuitterOk, QuitterErreur };
 
 void afficherLigne(std::string_view libelle, std::string_view valeur) {
-    std::println("{:<24}{:>20}", libelle, valeur);
+    std::cout << std::format("{}\n", std::format("{:<24}{:>20}", libelle, valeur)) << "\n";
 }
 
 void afficherAide() {
-    std::println("Usage : uin-campus [--version] [--aide]");
-    std::println("  --version   Affiche la version du programme");
-    std::println("  --aide      Affiche cette aide");
+    std::cout << std::format("{}\n", std::format("Usage : uin-campus [--version] [--aide]")) << "\n";
+    std::cout << std::format("{}\n", std::format("  --version   Affiche la version du programme")) << "\n";
+    std::cout << std::format("{}\n", std::format("  --aide      Affiche cette aide")) << "\n";
 }
 
 Action traiterOptions(std::span<char*> args) {
@@ -30,14 +27,14 @@ Action traiterOptions(std::span<char*> args) {
     }
     const std::string_view option{args[1]};
     if (option == "--version") {
-        std::println("uin-campus {}", uin::version());
+        std::cout << std::format("{}", uin::informationsConstruction()) << "\n";
         return Action::QuitterOk;
     }
     if (option == "--aide") {
         afficherAide();
         return Action::QuitterOk;
     }
-    std::println(stderr, "Option inconnue : {}", option);
+    std::cerr << std::format("{}\n", std::format("Option inconnue : {}", option)) << "\n";
     afficherAide();
     return Action::QuitterErreur;
 }
@@ -55,7 +52,7 @@ int main(int argc, char* argv[]) {
             break;
     }
 
-    std::println("UIN-Campus {} — Relevé d'un étudiant\n", uin::version());
+    std::cout << std::format("UIN-Campus {} — Relevé d'un étudiant\n", uin::version()) << "\n";
     const std::string nom = uin::lireTexte("Nom de l'étudiant : ");
     const int nbUE = uin::lireEntier("Nombre d'UE (1 à 30) : ", 1, 30);
     const auto tailleUE = static_cast<std::size_t>(nbUE);
@@ -75,7 +72,7 @@ int main(int argc, char* argv[]) {
     const auto [mini, maxi, moyenneSimple, ecartType] = uin::calculerStatistiques(notes);
     const int validees = uin::compterValidees(notes);
 
-    std::println("\n{:-<44}", "");
+    std::cout << std::format("{}\n", std::format("\n{:-<44}", "")) << "\n";
     afficherLigne("Étudiant", nom);
     afficherLigne("Moyenne pondérée", std::format("{:.2f}", moyenneGenerale));
     afficherLigne("Moyenne simple", std::format("{:.2f}", moyenneSimple));
@@ -83,7 +80,7 @@ int main(int argc, char* argv[]) {
     afficherLigne("Écart-type", std::format("{:.2f}", ecartType));
     afficherLigne("UE validées", std::format("{} / {}", validees, nbUE));
     afficherLigne("Mention", uin::libelle(uin::mentionPour(moyenneGenerale)));
-    std::println("{:-<44}", "");
+    std::cout << std::format("{}\n", std::format("{:-<44}", "")) << "\n";
 
     return EXIT_SUCCESS;
 }

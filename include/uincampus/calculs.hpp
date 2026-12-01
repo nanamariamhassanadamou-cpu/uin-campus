@@ -1,7 +1,6 @@
 #pragma once
 #include "uincampus/regles.hpp"
 #include <span>
-
 namespace uin {
 
 /// Indicateurs statistiques d'une série de notes.
