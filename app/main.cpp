@@ -1,86 +1,120 @@
 #include "uincampus/uincampus.hpp"
+
 #include <cstdlib>
+#include <exception>
 #include <format>
 #include <iostream>
 #include <span>
 #include <string>
 #include <string_view>
-#include <vector>
 
 namespace {
 
-enum class Action { Continuer, QuitterOk, QuitterErreur };
-
-void afficherLigne(std::string_view libelle, std::string_view valeur) {
-    std::cout << std::format("{}\n", std::format("{:<24}{:>20}", libelle, valeur)) << "\n";
-}
+enum class Suite { Continuer, Terminer, Erreur };
 
 void afficherAide() {
-    std::cout << std::format("{}\n", std::format("Usage : uin-campus [--version] [--aide]")) << "\n";
-    std::cout << std::format("{}\n", std::format("  --version   Affiche la version du programme")) << "\n";
-    std::cout << std::format("{}\n", std::format("  --aide      Affiche cette aide")) << "\n";
+    std::cout << "Usage : uin-campus [--version] [--aide]\n";
+    std::cout << "  --version   Affiche la version du programme\n";
+    std::cout << "  --aide      Affiche cette aide\n";
 }
 
-Action traiterOptions(std::span<char*> args) {
-    if (args.size() <= 1) {
-        return Action::Continuer;
-    }
-    const std::string_view option{args[1]};
-    if (option == "--version") {
-        std::cout << std::format("{}", uin::informationsConstruction()) << "\n";
-        return Action::QuitterOk;
-    }
-    if (option == "--aide") {
+Suite traiterOptions(std::span<char*> args) {
+    for (std::size_t i{1}; i < args.size(); ++i) {
+        const std::string_view option{args[i]};
+        if (option == "--version") {
+            std::cout << std::format("{}\n", uin::informationsConstruction());
+            return Suite::Terminer;
+        }
+        if (option == "--aide") {
+            afficherAide();
+            return Suite::Terminer;
+        }
+        std::cerr << std::format("Option inconnue : {}\n", option);
         afficherAide();
-        return Action::QuitterOk;
+        return Suite::Erreur;
     }
-    std::cerr << std::format("{}\n", std::format("Option inconnue : {}", option)) << "\n";
-    afficherAide();
-    return Action::QuitterErreur;
+    return Suite::Continuer;
+}
+
+void afficherReleve(const uin::Etudiant& etudiant) {
+    std::cout << std::format("\n{:=<72}\n", "");
+    std::cout << std::format(
+        "Relevé de notes {} ({})\n",
+        etudiant.nomComplet(),
+        etudiant.matricule()
+    );
+    std::cout << std::format("{:=<72}\n", "");
+    std::cout << std::format(
+        "{:<8} {:<30} {:>5} {:>8} {:>6} {}\n",
+        "Code", "Intitulé", "Coef", "Crédits", "Note", "Statut"
+    );
+    std::cout << std::format("{:-<72}\n", "");
+
+    for (const auto& [ue, note] : etudiant.resultats()) {
+        std::cout << std::format(
+            "{:<8} {:<30} {:>5} {:>8} {:>6.2f} {}\n",
+            ue.code(),
+            ue.intitule(),
+            ue.coefficient(),
+            ue.credits(),
+            note.valeur(),
+            note.estValidante() ? "Validée" : "Non validée"
+        );
+    }
+
+    std::cout << std::format("{:-<72}\n", "");
+    if (etudiant.aDesResultats()) {
+        std::cout << std::format(
+            "Moyenne : {:.2f} | Crédits : {} / {} | Mention : {}\n",
+            uin::arrondir(etudiant.moyenne()),
+            etudiant.creditsObtenus(),
+            etudiant.creditsInscrits(),
+            uin::libelle(etudiant.mention())
+        );
+    }
+}
+
+[[nodiscard]] uin::UE saisirUE(int numero) {
+    std::cout << std::format("\nUE {}\n", numero);
+    return uin::UE{
+        uin::lireTexteNonVide("  Code : "),
+        uin::lireTexteNonVide("  Intitulé : "),
+        uin::lireEntier("  Crédits (1 à 30) : ", 1, 30),
+        static_cast<double>(uin::lireEntier("  Coefficient (1 à 10) : ", 1, 10)),
+    };
 }
 
 } // namespace
 
 int main(int argc, char* argv[]) {
-    const std::span<char*> args{argv, static_cast<std::size_t>(argc)};
-    switch (traiterOptions(args)) {
-        case Action::QuitterOk:
+    switch (traiterOptions(std::span{argv, static_cast<std::size_t>(argc)})) {
+        case Suite::Terminer:
             return EXIT_SUCCESS;
-        case Action::QuitterErreur:
+        case Suite::Erreur:
             return EXIT_FAILURE;
-        case Action::Continuer:
+        case Suite::Continuer:
             break;
     }
 
-    std::cout << std::format("UIN-Campus {} — Relevé d'un étudiant\n", uin::version()) << "\n";
-    const std::string nom = uin::lireTexte("Nom de l'étudiant : ");
-    const int nbUE = uin::lireEntier("Nombre d'UE (1 à 30) : ", 1, 30);
-    const auto tailleUE = static_cast<std::size_t>(nbUE);
+    try {
+        std::cout << std::format("UIN-Campus {} — Relevé d'un étudiant\n\n", uin::version());
+        const std::string matricule = uin::lireTexteNonVide("Matricule : ");
+        const std::string nom = uin::lireTexteNonVide("Nom : ");
+        const std::string prenom = uin::lireTexteNonVide("Prénom : ");
 
-    std::vector<double> notes;
-    std::vector<double> coefficients;
-    notes.reserve(tailleUE);
-    coefficients.reserve(tailleUE);
+        uin::Etudiant etudiant{matricule, nom, prenom};
 
-    for (int i{1}; i <= nbUE; ++i) {
-        notes.push_back(uin::lireNote(std::format("  Note de l'UE {} : ", i)));
-        coefficients.push_back(
-            static_cast<double>(uin::lireEntier(std::format("  Coefficient de l'UE {} : ", i), 1, 10)));
+        const int nbUE = uin::lireEntier("Nombre d'UE (1 à 30) : ", 1, 30);
+        for (int i{1}; i <= nbUE; ++i) {
+            const uin::UE ue = saisirUE(i);
+            etudiant.enregistrerResultat(ue, uin::Note{uin::lireNote("  Note : ")});
+        }
+
+        afficherReleve(etudiant);
+    } catch (const std::exception& e) {
+        std::cerr << std::format("Erreur : {}\n", e.what());
+        return EXIT_FAILURE;
     }
-
-    const double moyenneGenerale = uin::arrondir(uin::moyenne(notes, coefficients));
-    const auto [mini, maxi, moyenneSimple, ecartType] = uin::calculerStatistiques(notes);
-    const int validees = uin::compterValidees(notes);
-
-    std::cout << std::format("{}\n", std::format("\n{:-<44}", "")) << "\n";
-    afficherLigne("Étudiant", nom);
-    afficherLigne("Moyenne pondérée", std::format("{:.2f}", moyenneGenerale));
-    afficherLigne("Moyenne simple", std::format("{:.2f}", moyenneSimple));
-    afficherLigne("Note min / max", std::format("{:.2f} / {:.2f}", mini, maxi));
-    afficherLigne("Écart-type", std::format("{:.2f}", ecartType));
-    afficherLigne("UE validées", std::format("{} / {}", validees, nbUE));
-    afficherLigne("Mention", uin::libelle(uin::mentionPour(moyenneGenerale)));
-    std::cout << std::format("{}\n", std::format("{:-<44}", "")) << "\n";
 
     return EXIT_SUCCESS;
 }

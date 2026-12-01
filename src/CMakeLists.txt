@@ -6,8 +6,11 @@ configure_file(
 
 add_library(uincampus_lib STATIC
     calculs.cpp
+    etudiant.cpp
+    note.cpp
     regles.cpp
     saisie.cpp
+    ue.cpp
     version.cpp
 )
 
