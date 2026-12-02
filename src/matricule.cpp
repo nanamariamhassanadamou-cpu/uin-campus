@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <format>
+#include <ostream>
 #include <stdexcept>
 #include <utility>
 
@@ -56,6 +57,10 @@ int Matricule::annee() const {
 
 int Matricule::numero() const {
     return versEntier(std::string_view{texte_}.substr(prefixe.size() + 6, 3));
+}
+
+std::ostream& operator<<(std::ostream& flux, const Matricule& m) {
+    return flux << m.texte_;
 }
 
 Matricule::Generateur::Generateur(int annee, int dernierNumero)

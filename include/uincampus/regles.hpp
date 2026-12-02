@@ -1,4 +1,6 @@
 #pragma once
+
+#include <format>
 #include <array>
 #include <string_view>
 
@@ -24,3 +26,9 @@ Mention mentionPour(double moyenne);
 std::string_view libelle(Mention mention);
 
 } // namespace uin
+template <>
+struct std::formatter<uin::Mention> : std::formatter<std::string_view> {
+    auto format(uin::Mention mention, std::format_context& ctx) const {
+        return std::formatter<std::string_view>::format(uin::libelle(mention), ctx);
+    }
+};

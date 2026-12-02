@@ -29,7 +29,7 @@ void Promotion::inscrire(Etudiant etudiant) {
             effectifMax
         ));
     }
-    if (estInscrit(etudiant.matricule())) {
+    if (estInscrit(etudiant.matricule().texte())) {
         throw std::invalid_argument(std::format(
             "Le matricule {} est déjà inscrit en {}",
             etudiant.matricule(),

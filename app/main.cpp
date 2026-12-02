@@ -60,19 +60,25 @@ void afficherReleve(const uin::Etudiant& etudiant) {
             ue.intitule(),
             ue.coefficient(),
             ue.credits(),
-            note.valeur(),
+            note,
             note.estValidante() ? "Validée" : "Non validée"
         );
     }
 
     std::cout << std::format("{:-<72}\n", "");
     if (etudiant.aDesResultats()) {
+        const auto& meilleur = etudiant.meilleurResultat();
         std::cout << std::format(
             "Moyenne : {:.2f} | Crédits : {} / {} | Mention : {}\n",
             uin::arrondir(etudiant.moyenne()),
             etudiant.creditsObtenus(),
             etudiant.creditsInscrits(),
-            uin::libelle(etudiant.mention())
+            etudiant.mention()
+        );
+        std::cout << std::format(
+            "Meilleur résultat : {} ({:.2f})\n",
+            meilleur.ue.code(),
+            meilleur.note
         );
     }
 }
@@ -91,7 +97,7 @@ void afficherClassement(const uin::Promotion& promotion) {
             rang,
             etudiant->nomComplet(),
             uin::arrondir(etudiant->moyenne()),
-            uin::libelle(etudiant->mention())
+            etudiant->mention()
         );
     }
 }
@@ -120,7 +126,7 @@ void afficherClassement(const uin::Promotion& promotion) {
             uin::lireTexte("  Matricule (Entrée = attribution automatique) : ");
         if (saisie.empty()) {
             uin::Matricule attribue = generateur.suivant();
-            std::cout << std::format("  Matricule attribué : {}\n", attribue.texte());
+            std::cout << std::format("  Matricule attribué : {}\n", attribue);
             return attribue;
         }
         if (uin::Matricule::estValide(saisie)) {
