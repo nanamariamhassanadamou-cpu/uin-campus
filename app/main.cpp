@@ -85,14 +85,13 @@ void afficherClassement(const uin::Promotion& promotion) {
         promotion.effectif()
     );
     std::cout << std::format("{:=<64}\n", "");
-    int rang{1};
-    for (const uin::Etudiant* e : promotion.classement()) {
+    for (const auto& [rang, etudiant] : promotion.classement()) {
         std::cout << std::format(
             "{:>3}. {:<32} {:>6.2f} {}\n",
-            rang++,
-            e->nomComplet(),
-            uin::arrondir(e->moyenne()),
-            uin::libelle(e->mention())
+            rang,
+            etudiant->nomComplet(),
+            uin::arrondir(etudiant->moyenne()),
+            uin::libelle(etudiant->mention())
         );
     }
 }
@@ -113,6 +112,26 @@ void afficherClassement(const uin::Promotion& promotion) {
         credits,
         static_cast<double>(coefficient),
     };
+}
+
+[[nodiscard]] uin::Matricule saisirMatricule(uin::Matricule::Generateur& generateur) {
+    while (true) {
+        const std::string saisie =
+            uin::lireTexte("  Matricule (Entrée = attribution automatique) : ");
+        if (saisie.empty()) {
+            uin::Matricule attribue = generateur.suivant();
+            std::cout << std::format("  Matricule attribué : {}\n", attribue.texte());
+            return attribue;
+        }
+        if (uin::Matricule::estValide(saisie)) {
+            return uin::Matricule{saisie};
+        }
+        std::cout << std::format(
+            "  Format attendu : {}-AAAA-NNN (ex. {}-2026-001)\n",
+            uin::Matricule::prefixe,
+            uin::Matricule::prefixe
+        );
+    }
 }
 
 } // namespace
@@ -140,11 +159,14 @@ int main(int argc, char* argv[]) {
         }
 
         // 2. Les étudiants et leurs notes
+        const int annee = uin::lireEntier("\nAnnée d'inscription (2000 à 2100) : ", 2000, 2100);
+        uin::Matricule::Generateur generateur{annee};
+
         const int nbEtudiants = uin::lireEntier("\nNombre d'étudiants (1 à 100) : ", 1, 100);
         for (int i{1}; i <= nbEtudiants; ++i) {
             std::cout << std::format("\nÉtudiant {}\n", i);
             uin::Etudiant etudiant{{
-                .matricule = uin::lireTexteNonVide("  Matricule : "),
+                .matricule = saisirMatricule(generateur),
                 .nom = uin::lireTexteNonVide("  Nom : "),
                 .prenom = uin::lireTexteNonVide("  Prénom : "),
             }};
@@ -157,7 +179,7 @@ int main(int argc, char* argv[]) {
 
             try {
                 promotion.inscrire(std::move(etudiant));
-            } catch (const std::invalid_argument& e) {
+            } catch (const std::exception& e) {
                 std::cerr << std::format("{} — étudiant ignoré\n", e.what());
             }
         }
