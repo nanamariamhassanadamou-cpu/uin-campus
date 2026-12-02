@@ -5,11 +5,14 @@ configure_file(
 )
 
 add_library(uincampus_lib STATIC
+    administratif.cpp
     calculs.cpp
+    enseignant.cpp
     etudiant.cpp
     matrice.cpp
     matricule.cpp
     note.cpp
+    personne.cpp
     promotion.cpp
     regles.cpp
     saisie.cpp

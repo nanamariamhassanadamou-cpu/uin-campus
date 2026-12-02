@@ -39,7 +39,28 @@ Suite traiterOptions(std::span<char*> args) {
     return Suite::Continuer;
 }
 
-void afficherReleve(const uin::Etudiant& etudiant) {
+[[nodiscard]] uin::EtatCivil saisirEtatCivil() {
+    return {
+        .nom = uin::lireTexteNonVide("  Nom : "),
+        .prenom = uin::lireTexteNonVide("  Prénom : "),
+    };
+}
+
+[[nodiscard]] uin::Grade saisirGrade() {
+    std::cout << "  1. Assistant  2. Maître-assistant  3. Maître de conférences  4. Professeur\n";
+    const int choix = uin::lireEntier("  Grade (1 à 4) : ", 1, 4);
+    return static_cast<uin::Grade>(choix - 1);
+}
+
+void afficherSignataire(std::string_view role, const uin::Personne& personne) {
+    std::cout << std::format("{:<26} {}\n", role, personne.nomComplet());
+}
+
+void afficherReleve(
+    const uin::Etudiant& etudiant,
+    const uin::Enseignant& responsable,
+    const uin::Administratif& agent
+) {
     std::cout << std::format("\n{:=<72}\n", "");
     std::cout << std::format(
         "Relevé de notes {} ({})\n",
@@ -81,14 +102,22 @@ void afficherReleve(const uin::Etudiant& etudiant) {
             meilleur.note
         );
     }
+    std::cout << std::format("{:-<72}\n", "");
+    afficherSignataire("Visa du responsable :", responsable);
+    afficherSignataire("Établi par :", agent);
 }
 
-void afficherClassement(const uin::Promotion& promotion) {
+void afficherClassement(const uin::Promotion& promotion, const uin::Enseignant& responsable) {
     std::cout << std::format("\n{:=<64}\n", "");
     std::cout << std::format(
         "Classement {} ({} étudiant(s))\n",
         promotion.nom(),
         promotion.effectif()
+    );
+    std::cout << std::format(
+        "Responsable : {} ({})\n",
+        responsable.nomComplet(),
+        responsable.grade()
     );
     std::cout << std::format("{:=<64}\n", "");
     for (const auto& [rang, etudiant] : promotion.classement()) {
@@ -156,8 +185,25 @@ int main(int argc, char* argv[]) {
         std::cout << std::format("UIN-Campus {} — Saisie d'une promotion\n\n", uin::version());
         uin::Promotion promotion{uin::lireTexteNonVide("Nom de la promotion : ")};
 
+        std::cout << "\nResponsable pédagogique\n";
+        uin::EtatCivil etatCivilResponsable = saisirEtatCivil();
+        const uin::Grade gradeResponsable = saisirGrade();
+        const uin::Enseignant responsable{
+            std::move(etatCivilResponsable),
+            gradeResponsable,
+            uin::lireTexteNonVide("  Spécialité : "),
+        };
+
+        std::cout << "\nAgent de scolarité\n";
+        uin::EtatCivil etatCivilAgent = saisirEtatCivil();
+        const uin::Administratif agent{
+            std::move(etatCivilAgent),
+            "Scolarité",
+            uin::lireTexteNonVide("  Fonction : "),
+        };
+
         // 1. Les UE du semestre, saisies une seule fois
-        const int nbUE = uin::lireEntier("Nombre d'UE du semestre (1 à 30) : ", 1, 30);
+        const int nbUE = uin::lireEntier("\nNombre d'UE du semestre (1 à 30) : ", 1, 30);
         std::vector<uin::UE> ues;
         ues.reserve(static_cast<std::size_t>(nbUE));
         for (int i{1}; i <= nbUE; ++i) {
@@ -171,10 +217,13 @@ int main(int argc, char* argv[]) {
         const int nbEtudiants = uin::lireEntier("\nNombre d'étudiants (1 à 100) : ", 1, 100);
         for (int i{1}; i <= nbEtudiants; ++i) {
             std::cout << std::format("\nÉtudiant {}\n", i);
+            const uin::Matricule matricule = saisirMatricule(generateur);
+            std::string nom = uin::lireTexteNonVide("  Nom : ");
+            std::string prenom = uin::lireTexteNonVide("  Prénom : ");
             uin::Etudiant etudiant{{
-                .matricule = saisirMatricule(generateur),
-                .nom = uin::lireTexteNonVide("  Nom : "),
-                .prenom = uin::lireTexteNonVide("  Prénom : "),
+                .matricule = matricule,
+                .nom = std::move(nom),
+                .prenom = std::move(prenom),
             }};
 
             for (const uin::UE& ue : ues) {
@@ -192,9 +241,9 @@ int main(int argc, char* argv[]) {
 
         // 3. Relevés individuels et classement
         for (const uin::Etudiant& e : promotion.etudiants()) {
-            afficherReleve(e);
+            afficherReleve(e, responsable, agent);
         }
-        afficherClassement(promotion);
+        afficherClassement(promotion, responsable);
     } catch (const std::exception& e) {
         std::cerr << std::format("Erreur : {}\n", e.what());
         return EXIT_FAILURE;

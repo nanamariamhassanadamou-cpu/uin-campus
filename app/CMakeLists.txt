@@ -4,3 +4,6 @@ install(TARGETS uin-campus RUNTIME DESTINATION bin)
 
 add_executable(demo_matrice demo_matrice.cpp)
 target_link_libraries(demo_matrice PRIVATE uin::core uincampus_options)
+
+add_executable(demo_tp12 demo_tp12.cpp)
+target_link_libraries(demo_tp12 PRIVATE uin::core uincampus_options)

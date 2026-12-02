@@ -2,30 +2,19 @@
 
 #include <algorithm>
 #include <cassert>
-#include <format>
-#include <stdexcept>
 #include <utility>
 
 namespace uin {
 
-Etudiant::Etudiant(Identite identite) : identite_{std::move(identite)} {
-    if (identite_.nom.empty() || identite_.prenom.empty()) {
-        throw std::invalid_argument(std::format(
-            "Étudiant {} : le nom et le prénom sont obligatoires",
-            identite_.matricule
-        ));
-    }
-}
+Etudiant::Etudiant(Identite identite)
+    : Personne{EtatCivil{.nom = std::move(identite.nom), .prenom = std::move(identite.prenom)}},
+      matricule_{std::move(identite.matricule)} {}
 
 Etudiant::Etudiant(Identite identite, std::initializer_list<ResultatUE> resultats)
     : Etudiant(std::move(identite)) {
     for (const auto& [ue, note] : resultats) {
         enregistrerResultat(ue, note);
     }
-}
-
-std::string Etudiant::nomComplet() const {
-    return std::format("{} {}", identite_.prenom, identite_.nom);
 }
 
 void Etudiant::enregistrerResultat(UE ue, Note note) {
