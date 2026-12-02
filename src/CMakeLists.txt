@@ -7,6 +7,7 @@ configure_file(
 add_library(uincampus_lib STATIC
     calculs.cpp
     etudiant.cpp
+    matrice.cpp
     matricule.cpp
     note.cpp
     promotion.cpp

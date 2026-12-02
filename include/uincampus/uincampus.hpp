@@ -2,6 +2,7 @@
 
 #include "uincampus/calculs.hpp"
 #include "uincampus/etudiant.hpp"
+#include "uincampus/matrice.hpp"
 #include "uincampus/matricule.hpp"
 #include "uincampus/note.hpp"
 #include "uincampus/promotion.hpp"
