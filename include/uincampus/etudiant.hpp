@@ -53,7 +53,7 @@ public:
   [[nodiscard]] const Matricule &matricule() const { return matricule_; }
 
   /// Enregistre la note obtenue dans une UE (remplace la note si l'UE est déjà
-  /// présente). L'étudiant partage l'UE (paramètre puits).
+  /// présente). L'étudiant partage l'UE (paramètre puits). Garantie : forte.
   /// @throws std::invalid_argument si ue est nul
   void enregistrerResultat(std::shared_ptr<const UE> ue, Note note);
 

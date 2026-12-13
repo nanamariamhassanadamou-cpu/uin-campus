@@ -3,6 +3,7 @@
 #include "uincampus/administratif.hpp"
 #include "uincampus/calculs.hpp"
 #include "uincampus/enseignant.hpp"
+#include "uincampus/erreurs.hpp"
 #include "uincampus/etudiant.hpp"
 #include "uincampus/evaluation.hpp"
 #include "uincampus/matrice.hpp"

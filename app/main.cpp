@@ -223,7 +223,7 @@ int main(int argc, char *argv[]) {
     for (int i{1}; i <= nbUE; ++i) {
       try {
         semestre.ajouterUE(saisirUE(i));
-      } catch (const std::invalid_argument &e) {
+      } catch (const uin::ConflitDonnees &e) {
         std::cerr << std::format("{} — UE ignorée\n", e.what());
       }
     }
@@ -260,7 +260,7 @@ int main(int argc, char *argv[]) {
 
       try {
         promotion.inscrire(std::move(etudiant));
-      } catch (const std::exception &e) {
+      } catch (const uin::ConflitDonnees &e) {
         std::cerr << std::format("{} — étudiant ignoré\n", e.what());
       }
     }
@@ -281,8 +281,14 @@ int main(int argc, char *argv[]) {
       annuaire.push_back(&e);
     }
     afficherAnnuaire(annuaire);
-  } catch (const std::exception &e) {
+  } catch (const uin::SaisieInterrompue &e) {
+    std::cerr << std::format("\n{}\n", e.what());
+    return 2;
+  } catch (const uin::ErreurUIN &e) {
     std::cerr << std::format("Erreur : {}\n", e.what());
+    return EXIT_FAILURE;
+  } catch (const std::exception &e) {
+    std::cerr << std::format("Erreur inattendue : {}\n", e.what());
     return EXIT_FAILURE;
   }
 

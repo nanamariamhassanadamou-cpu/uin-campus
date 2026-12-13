@@ -2,65 +2,47 @@
 
 #include <compare>
 #include <format>
-#include <iosfwd>
 #include <string>
 #include <string_view>
 
 namespace uin {
 
-/// Matricule d'étudiant au format PREFIXE-AAAA-NNN (ex. UIN-2026-001).
-/// Invariant : estValide(texte()).
+/// Identifiant unique d'un étudiant au format UIN-AAAA-NNN (ex. UIN-2026-001).
+/// Invariant : chaîne non vide et conforme au format UIN-AAAA-NNN.
 class Matricule {
 public:
-  class Generateur;
+  static constexpr std::string_view prefixe{"UIN"};
+  static constexpr int numeroMin{1};
+  static constexpr int numeroMax{999};
 
-  static constexpr std::string_view prefixe = "UIN";
-  static constexpr int numeroMax = 999;
-
-  /// @throws std::invalid_argument si le format est invalide
+  /// @throws std::invalid_argument si la chaîne ne respecte pas le format
   explicit Matricule(std::string texte);
 
-  /// Vérifie le format sans construire de matricule.
   [[nodiscard]] static bool estValide(std::string_view texte);
 
   [[nodiscard]] const std::string &texte() const { return texte_; }
-  [[nodiscard]] int annee() const;
-  [[nodiscard]] int numero() const;
+  [[nodiscard]] auto operator<=>(const Matricule &) const = default;
 
-  /// Ordre alphabétique, donc chronologique par année puis par numéro.
-  friend auto operator<=>(const Matricule &, const Matricule &) = default;
-  friend bool operator==(const Matricule &, const Matricule &) = default;
+  /// Générateur séquentiel de matricules pour une année donnée.
+  class Generateur {
+  public:
+    /// @throws std::invalid_argument si l'année est hors de [2000 ; 2100]
+    explicit Generateur(int annee, int prochainNumero = numeroMin);
 
-  /// Comparaison directe avec un texte : m == "UIN-2026-001" et "UIN-2026-001"
-  /// == m.
-  friend bool operator==(const Matricule &m, std::string_view texte) {
-    return m.texte_ == texte;
-  }
+    [[nodiscard]] int annee() const { return annee_; }
 
-  friend std::ostream &operator<<(std::ostream &flux, const Matricule &m);
+    /// Génère le prochain matricule disponible.
+    /// Garantie : forte.
+    /// @throws CapaciteAtteinte si plus aucun numéro n'est disponible
+    Matricule suivant();
+
+  private:
+    int annee_{};
+    int dernierNumero_{};
+  };
 
 private:
   std::string texte_;
-};
-
-/// Attribue des matricules consécutifs pour une année d'inscription.
-/// Invariant : 0 <= dernierNumero() <= Matricule::numeroMax.
-class Matricule::Generateur {
-public:
-  /// @param dernierNumero numéro déjà attribué (pour reprendre une
-  /// numérotation)
-  /// @throws std::invalid_argument si l'année ou le numéro sont invalides
-  explicit Generateur(int annee, int dernierNumero = 0);
-
-  /// @throws std::length_error si tous les numéros de l'année sont épuisés
-  [[nodiscard]] Matricule suivant();
-
-  [[nodiscard]] int annee() const { return annee_; }
-  [[nodiscard]] int dernierNumero() const { return dernierNumero_; }
-
-private:
-  int annee_{};
-  int dernierNumero_{0};
 };
 
 } // namespace uin

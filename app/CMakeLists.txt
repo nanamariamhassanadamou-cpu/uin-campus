@@ -13,3 +13,6 @@ target_link_libraries(demo_tp13 PRIVATE uin::core uincampus_options)
 
 add_executable(demo_tp14 demo_tp14.cpp)
 target_link_libraries(demo_tp14 PRIVATE uin::core uincampus_options)
+
+add_executable(demo_tp15 demo_tp15.cpp)
+target_link_libraries(demo_tp15 PRIVATE uin::core uincampus_options)
