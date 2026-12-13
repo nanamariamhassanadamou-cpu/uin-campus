@@ -10,6 +10,7 @@
 #include "uincampus/matricule.hpp"
 #include "uincampus/note.hpp"
 #include "uincampus/notificateur.hpp"
+#include "uincampus/persistence.hpp"
 #include "uincampus/personne.hpp"
 #include "uincampus/promotion.hpp"
 #include "uincampus/regles.hpp"

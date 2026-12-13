@@ -14,6 +14,7 @@ add_library(uincampus_lib STATIC
     matricule.cpp
     note.cpp
     notificateur.cpp
+    persistence.cpp
     personne.cpp
     promotion.cpp
     regles.cpp
@@ -31,4 +32,6 @@ target_include_directories(uincampus_lib
 )
 
 target_compile_features(uincampus_lib PUBLIC cxx_std_23)
-target_link_libraries(uincampus_lib PRIVATE uincampus_options)
+target_link_libraries(uincampus_lib
+    PRIVATE uincampus_options nlohmann_json::nlohmann_json
+)

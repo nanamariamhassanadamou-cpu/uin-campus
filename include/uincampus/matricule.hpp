@@ -21,6 +21,12 @@ public:
   [[nodiscard]] static bool estValide(std::string_view texte);
 
   [[nodiscard]] const std::string &texte() const { return texte_; }
+  [[nodiscard]] int annee() const {
+    return (texte_.size() == 12) ? std::stoi(texte_.substr(4, 4)) : 0;
+  }
+  [[nodiscard]] int numero() const {
+    return (texte_.size() == 12) ? std::stoi(texte_.substr(9, 3)) : 0;
+  }
   [[nodiscard]] auto operator<=>(const Matricule &) const = default;
 
   /// Générateur séquentiel de matricules pour une année donnée.
@@ -30,6 +36,7 @@ public:
     explicit Generateur(int annee, int prochainNumero = numeroMin);
 
     [[nodiscard]] int annee() const { return annee_; }
+    [[nodiscard]] int dernierNumero() const { return dernierNumero_; }
 
     /// Génère le prochain matricule disponible.
     /// Garantie : forte.
