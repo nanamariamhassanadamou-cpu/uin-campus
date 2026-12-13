@@ -9,9 +9,11 @@ add_library(uincampus_lib STATIC
     calculs.cpp
     enseignant.cpp
     etudiant.cpp
+    evaluation.cpp
     matrice.cpp
     matricule.cpp
     note.cpp
+    notificateur.cpp
     personne.cpp
     promotion.cpp
     regles.cpp

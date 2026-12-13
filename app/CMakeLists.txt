@@ -7,3 +7,6 @@ target_link_libraries(demo_matrice PRIVATE uin::core uincampus_options)
 
 add_executable(demo_tp12 demo_tp12.cpp)
 target_link_libraries(demo_tp12 PRIVATE uin::core uincampus_options)
+
+add_executable(demo_tp13 demo_tp13.cpp)
+target_link_libraries(demo_tp13 PRIVATE uin::core uincampus_options)

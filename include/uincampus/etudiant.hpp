@@ -8,6 +8,7 @@
 #include <initializer_list>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace uin {
@@ -42,6 +43,7 @@ public:
     /// @throws std::invalid_argument si l'identité est invalide
     Etudiant(Identite identite, std::initializer_list<ResultatUE> resultats);
 
+    [[nodiscard]] std::string_view statut() const override { return "Étudiant"; }
     [[nodiscard]] const Matricule& matricule() const { return matricule_; }
 
     /// Enregistre la note obtenue dans une UE (remplace la note si l'UE est déjà présente).
