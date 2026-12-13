@@ -7,39 +7,41 @@ namespace uin {
 
 /// État civil commun à toutes les personnes (agrégat).
 struct EtatCivil {
-    std::string nom;
-    std::string prenom;
+  std::string nom;
+  std::string prenom;
 };
 
 /// Classe de base abstraite de toutes les personnes de l'université.
 /// Invariants : nom et prénom non vides.
 class Personne {
 public:
-    virtual ~Personne() = default;
+  virtual ~Personne() = default;
 
-    [[nodiscard]] const std::string& nom() const { return etatCivil_.nom; }
-    [[nodiscard]] const std::string& prenom() const { return etatCivil_.prenom; }
+  [[nodiscard]] const std::string &nom() const { return etatCivil_.nom; }
+  [[nodiscard]] const std::string &prenom() const { return etatCivil_.prenom; }
 
-    /// « Prénom Nom » ; les classes dérivées peuvent ajouter un titre.
-    [[nodiscard]] virtual std::string nomComplet() const;
+  /// « Prénom Nom » ; les classes dérivées peuvent ajouter un titre.
+  [[nodiscard]] virtual std::string nomComplet() const;
 
-    /// Statut dans l'université (« Étudiant », « Enseignant »...).
-    [[nodiscard]] virtual std::string_view statut() const = 0;
+  /// Statut dans l'université (« Étudiant », « Enseignant »...).
+  [[nodiscard]] virtual std::string_view statut() const = 0;
 
 protected:
-    /// @throws std::invalid_argument si le nom ou le prénom est vide
-    explicit Personne(EtatCivil etatCivil);
-    Personne(const Personne&) = default;
-    Personne& operator=(const Personne&) = default;
-    Personne(Personne&&) noexcept = default;
-    Personne& operator=(Personne&&) noexcept = default;
+  /// @throws std::invalid_argument si le nom ou le prénom est vide
+  explicit Personne(EtatCivil etatCivil);
+  Personne(const Personne &) = default;
+  Personne &operator=(const Personne &) = default;
+  Personne(Personne &&) noexcept = default;
+  Personne &operator=(Personne &&) noexcept = default;
 
-    /// Utilitaire pour les classes dérivées.
-    /// @throws std::invalid_argument si la valeur est vide ou ne contient que des blancs
-    static void verifierNonVide(std::string_view valeur, std::string_view description);
+  /// Utilitaire pour les classes dérivées.
+  /// @throws std::invalid_argument si la valeur est vide ou ne contient que des
+  /// blancs
+  static void verifierNonVide(std::string_view valeur,
+                              std::string_view description);
 
 private:
-    EtatCivil etatCivil_;
+  EtatCivil etatCivil_;
 };
 
 } // namespace uin

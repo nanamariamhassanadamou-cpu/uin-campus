@@ -9,7 +9,12 @@
 namespace uin {
 
 /// Grades des enseignants-chercheurs (nomenclature CAMES).
-enum class Grade { Assistant, MaitreAssistant, MaitreDeConferences, Professeur };
+enum class Grade {
+  Assistant,
+  MaitreAssistant,
+  MaitreDeConferences,
+  Professeur
+};
 
 [[nodiscard]] std::string_view libelle(Grade grade);
 
@@ -17,37 +22,43 @@ enum class Grade { Assistant, MaitreAssistant, MaitreDeConferences, Professeur }
 [[nodiscard]] std::string_view titre(Grade grade);
 
 /// Enseignant de l'université.
-/// Invariants : ceux de Personne ; spécialité non vide ; UE assurées sans doublon.
+/// Invariants : ceux de Personne ; spécialité non vide ; UE assurées sans
+/// doublon.
 class Enseignant : public Personne {
 public:
-    /// @throws std::invalid_argument si l'état civil ou la spécialité est invalide
-    Enseignant(EtatCivil etatCivil, Grade grade, std::string specialite);
+  /// @throws std::invalid_argument si l'état civil ou la spécialité est
+  /// invalide
+  Enseignant(EtatCivil etatCivil, Grade grade, std::string specialite);
 
-    [[nodiscard]] Grade grade() const { return grade_; }
-    [[nodiscard]] const std::string& specialite() const { return specialite_; }
+  [[nodiscard]] Grade grade() const { return grade_; }
+  [[nodiscard]] const std::string &specialite() const { return specialite_; }
 
-    /// Nom précédé du titre (ex. « Dr Ibrahim Garba »).
-    [[nodiscard]] std::string nomComplet() const override;
-    [[nodiscard]] std::string_view statut() const override { return "Enseignant"; }
+  /// Nom précédé du titre (ex. « Dr Ibrahim Garba »).
+  [[nodiscard]] std::string nomComplet() const override;
+  [[nodiscard]] std::string_view statut() const override {
+    return "Enseignant";
+  }
 
-    /// Ajoute une UE aux enseignements assurés (sans effet si elle y est déjà).
-    /// @throws std::invalid_argument si le code est vide
-    void attribuerUE(std::string codeUE);
+  /// Ajoute une UE aux enseignements assurés (sans effet si elle y est déjà).
+  /// @throws std::invalid_argument si le code est vide
+  void attribuerUE(std::string codeUE);
 
-    [[nodiscard]] bool assure(std::string_view codeUE) const;
-    [[nodiscard]] const std::vector<std::string>& uesAssurees() const { return uesAssurees_; }
+  [[nodiscard]] bool assure(std::string_view codeUE) const;
+  [[nodiscard]] const std::vector<std::string> &uesAssurees() const {
+    return uesAssurees_;
+  }
 
 private:
-    Grade grade_{};
-    std::string specialite_;
-    std::vector<std::string> uesAssurees_;
+  Grade grade_{};
+  std::string specialite_;
+  std::vector<std::string> uesAssurees_;
 };
 
 } // namespace uin
 
 template <>
 struct std::formatter<uin::Grade> : std::formatter<std::string_view> {
-    auto format(uin::Grade grade, std::format_context& ctx) const {
-        return std::formatter<std::string_view>::format(uin::libelle(grade), ctx);
-    }
+  auto format(uin::Grade grade, std::format_context &ctx) const {
+    return std::formatter<std::string_view>::format(uin::libelle(grade), ctx);
+  }
 };

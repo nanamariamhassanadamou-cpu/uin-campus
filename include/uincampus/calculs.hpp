@@ -5,10 +5,10 @@ namespace uin {
 
 /// Indicateurs statistiques d'une série de notes.
 struct Statistiques {
-    double minimum{};
-    double maximum{};
-    double moyenne{};
-    double ecartType{};
+  double minimum{};
+  double maximum{};
+  double moyenne{};
+  double ecartType{};
 };
 
 /// Somme des valeurs.

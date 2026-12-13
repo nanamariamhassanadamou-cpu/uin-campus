@@ -18,6 +18,7 @@ add_library(uincampus_lib STATIC
     promotion.cpp
     regles.cpp
     saisie.cpp
+    semestre.cpp
     ue.cpp
     version.cpp
 )
