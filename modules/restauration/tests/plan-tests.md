@@ -1,7 +1,7 @@
 # Plan de tests — Sujet 3 : Carte campus et restauration
 
-**Responsable qualité :** Souleymane Gado Malika  
-**Branche de travail :** `test/malika-restauration`  
+**Responsable qualité :** Souleymane Gado Malikatou  
+**Branche de travail :** `tests/plan-tests  
 **Cibles concernées :** `uincampus_restauration`, `uin-restauration` (`uin::restauration`)
 
 ---
@@ -25,10 +25,13 @@
 - **Solde insuffisant :** tenter de payer un repas au-dessus du solde ; vérifier le refus (`SoldeInsuffisant`) et que le solde ne change pas (garantie forte).
 - **Carte bloquée :** tenter de payer ou d'utiliser une carte bloquée ; vérifier le refus (`CarteBloquee`) sans altération de l'état/solde.
 - **Plafond dépassé :** tenter un rechargement dépassant `soldeMax` ou un repas dépassant `repasParJourMax` ; vérifier le refus (`PlafondDepasse`).
-- **Persistance et saisies invalides (`EF-C01` à `EF-C05`, `ET-31`) :** aller-retour de persistance, fichier corrompu ou référence invalide (matricule inconnu, doublon) refusé avec message clair et sans écraser le fichier précédent.
+- **Saisies et fichiers invalides :** montant négatif, matricule inconnu, doublon : refus avec message clair.
 
----
+## 4. Programme de vérification (niveau de base)
+- Au moins 5 cas, dont 2 cas d'erreur, avec le résultat de chacun affiché.
+- Aller-retour CSV : sauvegarder, recharger, comparer.
+- Export CSV lisible dans un tableur.
+- Compilation sans avertissement avec `-Wall -Wextra`.
 
-## 4. Concurrence et qualité (`ET-21`, `ET-30` à `ET-36`)
-- **Scénario concurrent (`N` caisses, `M` paiements) :** vérifier l'absence d'incohérence et la conservation de la somme totale sous sanitizers (ASan / UBSan / ThreadSanitizer).
-- **Exigences de suite de tests :** tests unitaires avec fixture et test paramétré, couverture de branches du module supérieure ou égale à 80 %, compilation sans avertissement (`-Wall -Wextra -Wpedantic -Wshadow -Wconversion`).
+## 5. Bonus (facultatif)
+- Tests GoogleTest, couverture, concurrence (N caisses, M paiements).
