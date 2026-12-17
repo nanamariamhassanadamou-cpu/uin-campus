@@ -30,7 +30,12 @@ avant d'être codée. Espace de noms : `uin::restauration`.
 | `ServiceRestauration` | `historiqueDe(id) const` | `std::vector<Operation>` | aucune |
 | `PersistanceCsv` | `charger(fichier)`, `sauvegarder(service, fichier)` | `ServiceRestauration`, rien | `ErreurRestauration` (fichier et cause) |
 | `PersistanceCsv` | `exporterHistorique(id, fichier)` | rien | `ErreurRestauration` |
+| `PersistanceJson` | `charger(fichier)`, `sauvegarder(service, fichier)` | `ServiceRestauration`, rien | `ErreurRestauration` (fichier et cause) |
 | `Rapports` | `encaissementsParMoyen(const ServiceRestauration&)` | `std::string` | aucune |
 
 Règle de garantie : toute vérification se fait avant toute modification.
 Une opération refusée laisse donc le solde inchangé.
+
+
+Persistance : le CSV (`PersistanceCsv`) est le format du niveau de base ;
+le JSON (`PersistanceJson`) est une option avec la même interface. Le domaine ne dépend d'aucun des deux.
