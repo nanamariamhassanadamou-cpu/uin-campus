@@ -4,6 +4,8 @@
 - Rôle 2 (Qualité) : Souleymane Gado Malika
 - Rôle 3 (Livraison) : Hassan Adamou Nana Mariam
 
+## 1. Sujet et périmètre
+
 Le restaurant universitaire fonctionne avec une carte campus rechargeable.
 Notre module `restauration` gère les cartes, les rechargements (espèces,
 mobile money, virement) et les paiements de repas, aux tarifs de chaque
