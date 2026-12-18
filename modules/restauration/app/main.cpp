@@ -1,7 +1,44 @@
 #include <iostream>
+#include <limits>
 #include <string>
 
 namespace {
+
+// Lit une ligne non vide (renvoie false si Ctrl+D)
+bool lireTexteNonVide(const std::string& invite, std::string& sortie) {
+    while (true) {
+        std::cout << invite;
+        if (!std::getline(std::cin, sortie)) {
+            return false; // Fin de saisie (Ctrl+D)
+        }
+        if (!sortie.empty()) {
+            return true;
+        }
+        std::cout << "Saisie vide interdite. Veuillez recommencer.\n";
+    }
+}
+
+// Lit un montant entier positif en francs (renvoie false si Ctrl+D)
+bool lireMontantFrancs(const std::string& invite, long long& montant) {
+    std::string ligne;
+    while (true) {
+        std::cout << invite;
+        if (!std::getline(std::cin, ligne)) {
+            return false;
+        }
+        try {
+            std::size_t pos = 0;
+            long long valeur = std::stoll(ligne, &pos);
+            if (pos == ligne.size() && valeur > 0) {
+                montant = valeur;
+                return true;
+            }
+        } catch (...) {
+            // Saisie non numérique ou trop grande
+        }
+        std::cout << "Montant invalide. Entrez un entier positif (ex: 500).\n";
+    }
+}
 
 void afficherMenu() {
     std::cout << "\n=== UIN-Campus : Restauration ===\n"
@@ -14,40 +51,52 @@ void afficherMenu() {
               << "Votre choix : ";
 }
 
-void traiterChoix(const std::string& choix) {
+bool traiterChoix(const std::string& choix) {
     if (choix == "1") {
-        std::cout << "[TODO] Creation / association d'une carte.\n";
+        std::string matricule;
+        if (!lireTexteNonVide("Matricule de l'usager : ", matricule)) return false;
+        std::cout << "[En attente de ServiceRestauration] Associer carte pour : " << matricule << "\n";
     } else if (choix == "2") {
-        std::cout << "[TODO] Rechargement d'une carte.\n";
+        std::string id;
+        long long montant = 0;
+        if (!lireTexteNonVide("ID de la carte : ", id)) return false;
+        if (!lireMontantFrancs("Montant a recharger (FCFA) : ", montant)) return false;
+        std::cout << "[En attente de ServiceRestauration] Recharger " << id << " de " << montant << " FCFA\n";
     } else if (choix == "3") {
-        std::cout << "[TODO] Paiement d'un repas.\n";
+        std::string id;
+        if (!lireTexteNonVide("ID de la carte : ", id)) return false;
+        std::cout << "[En attente de ServiceRestauration] Payer un repas avec " << id << "\n";
     } else if (choix == "4") {
-        std::cout << "[TODO] Blocage / deblocage d'une carte.\n";
+        std::string id;
+        if (!lireTexteNonVide("ID de la carte : ", id)) return false;
+        std::cout << "[En attente de ServiceRestauration] Bloquer / debloquer " << id << "\n";
     } else if (choix == "5") {
-        std::cout << "[TODO] Historique des operations.\n";
+        std::string id;
+        if (!lireTexteNonVide("ID de la carte : ", id)) return false;
+        std::cout << "[En attente de ServiceRestauration] Historique de " << id << "\n";
     } else {
         std::cout << "Choix invalide. Entrez un chiffre entre 0 et 5.\n";
     }
+    return true;
 }
 
 } // namespace
 
 int main() {
     std::string ligne;
-
     while (true) {
         afficherMenu();
-
         if (!std::getline(std::cin, ligne)) {
             std::cout << "\nFin de saisie (Ctrl+D). Fermeture.\n";
             return 2;
         }
-
         if (ligne == "0") {
             std::cout << "Au revoir.\n";
             return 0;
         }
-
-        traiterChoix(ligne);
+        if (!traiterChoix(ligne)) {
+            std::cout << "\nFin de saisie (Ctrl+D). Fermeture.\n";
+            return 2;
+        }
     }
 }
