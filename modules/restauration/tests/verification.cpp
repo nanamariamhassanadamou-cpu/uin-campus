@@ -6,6 +6,7 @@
 
 #include <uincampus/restauration/montant.hpp>
 #include <uincampus/restauration/erreurs.hpp>
+#include <uincampus/restauration/carte_campus.hpp>
 
 namespace {
 
@@ -28,6 +29,7 @@ void verifier(const std::string& nom, const std::function<bool()>& cas) {
 int main() {
     using uin::restauration::Montant;
     using uin::restauration::CarteBloquee;
+        using uin::restauration::CarteCampus;
     using uin::restauration::ErreurRestauration;
     using uin::restauration::PlafondDepasse;
     using uin::restauration::SoldeInsuffisant;
@@ -45,6 +47,55 @@ int main() {
     });
     verifier("Montant : limite 500 < 500 est faux", [] {
         return !(Montant{500} < Montant{500});
+    });
+        verifier("CarteCampus : debit quand solde == prix (500), solde = 0", [] {
+        CarteCampus carte{"C1", "MAT001"};
+        carte.crediter(Montant{500}, Montant{10000});
+        carte.debiter(Montant{500});
+        return carte.solde() == Montant{0};
+    });
+
+    verifier("ERREUR : solde insuffisant refuse, solde inchange", [] {
+        CarteCampus carte{"C2", "MAT002"};
+        carte.crediter(Montant{300}, Montant{10000});
+        try {
+            carte.debiter(Montant{500});
+        } catch (const SoldeInsuffisant&) {
+            return carte.solde() == Montant{300};
+        }
+        return false;
+    });
+
+    verifier("ERREUR : carte bloquee refuse le debit, solde inchange", [] {
+        CarteCampus carte{"C3", "MAT003"};
+        carte.crediter(Montant{1000}, Montant{10000});
+        carte.bloquer();
+        try {
+            carte.debiter(Montant{500});
+        } catch (const CarteBloquee&) {
+            return carte.solde() == Montant{1000} && carte.estBloquee();
+        }
+        return false;
+    });
+
+    verifier("LIMITE : plafond atteint accepte, plafond + 1 refuse", [] {
+        CarteCampus carte{"C4", "MAT004"};
+        carte.crediter(Montant{10000}, Montant{10000});
+        try {
+            carte.crediter(Montant{1}, Montant{10000});
+        } catch (const PlafondDepasse&) {
+            return carte.solde() == Montant{10000};
+        }
+        return false;
+    });
+
+    verifier("ERREUR : matricule vide refuse a la creation", [] {
+        try {
+            [[maybe_unused]] CarteCampus carte{"C5", ""};
+        } catch (const ErreurRestauration&) {
+            return true;
+        }
+        return false;
     });
 
     verifier("ERREUR : SoldeInsuffisant attrapable comme ErreurRestauration", [] {
