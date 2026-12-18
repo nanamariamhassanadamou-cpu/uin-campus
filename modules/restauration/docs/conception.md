@@ -83,13 +83,13 @@ class Operateur {
   Wave
 }
 
-class Carte {
+class CarteCampus {
   -id : string
   -matricule : string
   -solde : Montant
   -bloquee : bool
   -repasAujourdhui : int
-  +Carte(id : string, matricule : string)
+  +CarteCampus(id : string, matricule : string)
   +solde() Montant
   +estBloquee() bool
   +bloquer()
@@ -142,24 +142,24 @@ class Plafonds {
   +repasParJourMax() int
 }
 
-class ServiceCartes {
-  -cartes : map~string, Carte~
+class ServiceRestauration {
+  -cartes : map~string, CarteCampus~
   -historique : vector~Operation~
-  +associer(matricule : string) Carte
-  +trouver(id : string) optional~Carte~
+  +associer(matricule : string) CarteCampus
+  +trouver(id : string) optional~CarteCampus~
   +recharger(id : string, m : Montant, moyen : MoyenPaiement)
   +payer(id : string, u : TypeUsager)
   +historiqueDe(id : string) vector~Operation~
 }
 
 class PersistanceCsv {
-  +charger(fichier : string) ServiceCartes
-  +sauvegarder(s : ServiceCartes, fichier : string)
+  +charger(fichier : string) ServiceRestauration
+  +sauvegarder(s : ServiceRestauration, fichier : string)
   +exporterHistorique(id : string, fichier : string)
 }
 
 class Rapports {
-  +encaissementsParMoyen(s : ServiceCartes) string
+  +encaissementsParMoyen(s : ServiceRestauration) string
 }
 
 class ErreurRestauration {
@@ -173,19 +173,19 @@ ErreurRestauration <|-- SoldeInsuffisant
 ErreurRestauration <|-- CarteBloquee
 ErreurRestauration <|-- PlafondDepasse
 
-Carte *-- Montant
-Carte ..> CarteBloquee : lance
-Carte ..> SoldeInsuffisant : lance
-Carte ..> PlafondDepasse : lance
-ServiceCartes o-- Carte
-ServiceCartes o-- Operation
-ServiceCartes --> Tarif
-ServiceCartes --> Plafonds
-ServiceCartes ..> MoyenPaiement
-ServiceCartes ..> ErreurRestauration : lance
+CarteCampus *-- Montant
+CarteCampus ..> CarteBloquee : lance
+CarteCampus ..> SoldeInsuffisant : lance
+CarteCampus ..> PlafondDepasse : lance
+ServiceRestauration o-- CarteCampus
+ServiceRestauration o-- Operation
+ServiceRestauration --> Tarif
+ServiceRestauration --> Plafonds
+ServiceRestauration ..> MoyenPaiement
+ServiceRestauration ..> ErreurRestauration : lance
 Tarif ..> TypeUsager
-PersistanceCsv ..> ServiceCartes
-Rapports ..> ServiceCartes
+PersistanceCsv ..> ServiceRestauration
+Rapports ..> ServiceRestauration
 ```
 
 (Source : [diagramme.md](diagramme.md))
@@ -197,7 +197,7 @@ Rapports ..> ServiceCartes
 | `Montant` | Somme en francs CFA entiers | Nombre entier de francs, jamais un `double` | Objet valeur |
 | `TypeUsager` | Étudiant, personnel ou visiteur | Une seule valeur à la fois | Énumération |
 | `Operateur` | Opérateur de mobile money | Valeur parmi la liste connue | Énumération |
-| `Carte` | Carte rechargeable d'un usager | Solde entre 0 et le solde maximal ; une carte bloquée ne peut pas être débitée | Entité |
+| `CarteCampus` | Carte rechargeable d'un usager | Solde entre 0 et le solde maximal ; une carte bloquée ne peut pas être débitée | Entité |
 | `MoyenPaiement` | Moyen de recharge (classe abstraite) | Destructeur virtuel | Hiérarchie |
 | `Especes` | Recharge en espèces | Aucune donnée supplémentaire | Objet valeur |
 | `MobileMoney` | Recharge par mobile money | Opérateur valide, numéro non vide | Objet valeur |
@@ -205,18 +205,18 @@ Rapports ..> ServiceCartes
 | `Operation` | Trace d'une recharge ou d'un paiement | Immuable après création, montant positif | Objet valeur |
 | `Tarif` | Prix d'un repas par type d'usager | Un prix défini pour chaque type | Service |
 | `Plafonds` | Limites de solde et de repas par jour | Les deux valeurs sont strictement positives | Objet valeur |
-| `ServiceCartes` | Opérations sur les cartes | Identifiant de carte unique ; une opération qui échoue ne change rien | Service |
+| `ServiceRestauration` | Opérations sur les cartes | Identifiant de carte unique ; une opération qui échoue ne change rien | Service |
 | `PersistanceCsv` | Lecture et écriture des fichiers CSV | Refuse les données invalides, avec fichier et cause | Service |
 | `Rapports` | Statistiques, comme les encaissements par moyen | Lecture seule | Service |
 | `ErreurRestauration` | Base des exceptions métier | Porte un message d'erreur | Exception |
 
 ## 5. Relations entre objets
 
-- `Carte` désigne son usager par le **matricule** (identifiant), car l'usager appartient au socle et le module ne le possède pas.
-- `ServiceCartes` **possède** les cartes (`std::map<string, Carte>`, par valeur) et l'historique (`std::vector<Operation>`).
+- `CarteCampus` désigne son usager par le **matricule** (identifiant), car l'usager appartient au socle et le module ne le possède pas.
+- `ServiceRestauration` **possède** les cartes (`std::map<string, Carte>`, par valeur) et l'historique (`std::vector<Operation>`).
 - `Operation` désigne sa carte par son **identifiant**, sans pointeur.
 - Les moyens de paiement, polymorphes, sont manipulés par `std::unique_ptr<MoyenPaiement>` : un seul propriétaire, pas de `new` ni de `delete`.
-- `Tarif` et `Plafonds` sont donnés à `ServiceCartes` à sa construction (injection), sans variable globale.
+- `Tarif` et `Plafonds` sont donnés à `ServiceRestauration` à sa construction (injection), sans variable globale.
 - Le domaine ne dépend ni de la console ni des fichiers : seuls `PersistanceCsv` et l'application s'en occupent.
 
 ## 6. Choix de conception

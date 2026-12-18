@@ -32,13 +32,13 @@ class Operateur {
   Wave
 }
 
-class Carte {
+class CarteCampus {
   -id : string
   -matricule : string
   -solde : Montant
   -bloquee : bool
   -repasAujourdhui : int
-  +Carte(id : string, matricule : string)
+  +CarteCampus(id : string, matricule : string)
   +solde() Montant
   +estBloquee() bool
   +bloquer()
@@ -91,24 +91,24 @@ class Plafonds {
   +repasParJourMax() int
 }
 
-class ServiceCartes {
-  -cartes : map~string, Carte~
+class ServiceRestauration {
+  -cartes : map~string, CarteCampus~
   -historique : vector~Operation~
-  +associer(matricule : string) Carte
-  +trouver(id : string) optional~Carte~
+  +associer(matricule : string) CarteCampus
+  +trouver(id : string) optional~CarteCampus~
   +recharger(id : string, m : Montant, moyen : MoyenPaiement)
   +payer(id : string, u : TypeUsager)
   +historiqueDe(id : string) vector~Operation~
 }
 
 class PersistanceCsv {
-  +charger(fichier : string) ServiceCartes
-  +sauvegarder(s : ServiceCartes, fichier : string)
+  +charger(fichier : string) ServiceRestauration
+  +sauvegarder(s : ServiceRestauration, fichier : string)
   +exporterHistorique(id : string, fichier : string)
 }
 
 class Rapports {
-  +encaissementsParMoyen(s : ServiceCartes) string
+  +encaissementsParMoyen(s : ServiceRestauration) string
 }
 
 class ErreurRestauration {
@@ -122,17 +122,17 @@ ErreurRestauration <|-- SoldeInsuffisant
 ErreurRestauration <|-- CarteBloquee
 ErreurRestauration <|-- PlafondDepasse
 
-Carte *-- Montant
-Carte ..> CarteBloquee : lance
-Carte ..> SoldeInsuffisant : lance
-Carte ..> PlafondDepasse : lance
-ServiceCartes o-- Carte
-ServiceCartes o-- Operation
-ServiceCartes --> Tarif
-ServiceCartes --> Plafonds
-ServiceCartes ..> MoyenPaiement
-ServiceCartes ..> ErreurRestauration : lance
+CarteCampus *-- Montant
+CarteCampus ..> CarteBloquee : lance
+CarteCampus ..> SoldeInsuffisant : lance
+CarteCampus ..> PlafondDepasse : lance
+ServiceRestauration o-- CarteCampus
+ServiceRestauration o-- Operation
+ServiceRestauration --> Tarif
+ServiceRestauration --> Plafonds
+ServiceRestauration ..> MoyenPaiement
+ServiceRestauration ..> ErreurRestauration : lance
 Tarif ..> TypeUsager
-PersistanceCsv ..> ServiceCartes
-Rapports ..> ServiceCartes
+PersistanceCsv ..> ServiceRestauration
+Rapports ..> ServiceRestauration
 ```
