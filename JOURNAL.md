@@ -8,4 +8,9 @@
 ## Semaine courante
 - Création de l'arborescence initiale `modules/restauration/` et rédaction du cadrage de conception pour le Sujet 3.
 - Prochaine étape : rédaction de `modules/restauration/docs/conception.md` pour le Jalon 1 et mise en place du dépôt Git commun.
-17 décembre 2026 : fusion de la PR #2 de Hadiza (conception, sections 1 à 9), fin du Jalon 1 et lancement de la phase code (Jalon 2).
+- 17 décembre 2026 : fusion de la PR #2 de Hadiza (conception, sections 1 à 9), fin du Jalon 1 et lancement de la phase code (Jalon 2).
+- ### 18 décembre 2026
+- Fusion des PR #4 à #11 sur `main` (domaine, plan de tests et programme de vérification de Malika).
+- Vérification de la compilation (`cmake --build --preset debug` réussi).
+- Synchronisation de `feat/cli-persistance` avec `main`.
+- Ajout de la saisie sécurisée dans `main.cpp` et du header `persistance_csv.hpp`.
