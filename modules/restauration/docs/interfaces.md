@@ -28,6 +28,9 @@ avant d'être codée. Espace de noms : `uin::restauration`.
 | `ServiceRestauration` | `payer(id, TypeUsager, date)` | rien, ajoute une `Operation` | `CarteBloquee`, `SoldeInsuffisant`, `PlafondDepasse` |
 | `ServiceRestauration` | `bloquer(id)`, `debloquer(id)` | rien | `ErreurRestauration` si carte inconnue |
 | `ServiceRestauration` | `historiqueDe(id) const` | `std::vector<Operation>` | aucune |
+| `ServiceRestauration` | `cartes() const`, `historique() const` | `std::vector<CarteCampus>`, `const std::vector<Operation>&` | aucune |
+| `ServiceRestauration` | `restaurer(cartes, operations)` | rien, remplace le contenu | `PlafondDepasse`, `ErreurRestauration` si doublon ou carte inconnue |
+| `CarteCampus` | `static restaurer(id, matricule, solde, bloquee, repas)` | `CarteCampus` | `ErreurRestauration` si donnees invalides |
 | `PersistanceCsv` | `charger(fichier)`, `sauvegarder(service, fichier)` | `ServiceRestauration`, rien | `ErreurRestauration` (fichier et cause) |
 | `PersistanceCsv` | `exporterHistorique(id, fichier)` | rien | `ErreurRestauration` |
 | `PersistanceJson` | `charger(fichier)`, `sauvegarder(service, fichier)` | `ServiceRestauration`, rien | `ErreurRestauration` (fichier et cause) |
