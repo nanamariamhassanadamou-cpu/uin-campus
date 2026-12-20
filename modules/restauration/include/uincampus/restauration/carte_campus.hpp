@@ -21,6 +21,19 @@ public:
         }
     }
 
+    /// Recrée une carte à partir de données lues (fichier). Vérifie l'invariant.
+    [[nodiscard]] static CarteCampus restaurer(std::string id, std::string matricule,
+                                               Montant solde, bool bloquee, int repas) {
+        if (solde < Montant{0} || repas < 0) {
+            throw ErreurRestauration{"donnees de carte invalides"};
+        }
+        CarteCampus carte{std::move(id), std::move(matricule)};
+        carte.solde_ = solde;
+        carte.bloquee_ = bloquee;
+        carte.repas_ = repas;
+        return carte;
+    }
+
     [[nodiscard]] const std::string& id() const noexcept { return id_; }
     [[nodiscard]] const std::string& matricule() const noexcept { return matricule_; }
     [[nodiscard]] Montant solde() const noexcept { return solde_; }

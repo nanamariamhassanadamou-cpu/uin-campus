@@ -1,9 +1,11 @@
 #pragma once
 
 #include <algorithm>
+#include <charconv>
 #include <iterator>
 #include <map>
 #include <optional>
+#include <system_error>
 #include <string>
 #include <utility>
 #include <vector>
@@ -76,6 +78,53 @@ public:
         Operation operation{id, "paiement", prix, date, "Carte"};
         chercher(id) = std::move(copie);
         historique_.push_back(std::move(operation));
+    }
+
+    /// Toutes les cartes, pour la sauvegarde.
+    [[nodiscard]] std::vector<CarteCampus> cartes() const {
+        std::vector<CarteCampus> resultat;
+        resultat.reserve(cartes_.size());
+        for (const auto& paire : cartes_) {
+            resultat.push_back(paire.second);
+        }
+        return resultat;
+    }
+
+    /// Tout l'historique, pour la sauvegarde.
+    [[nodiscard]] const std::vector<Operation>& historique() const noexcept { return historique_; }
+
+    /// Recharge le service depuis des données lues. Garantie forte : en cas
+    /// d'erreur, le service reste tel qu'il était.
+    void restaurer(std::vector<CarteCampus> cartes, std::vector<Operation> operations) {
+        std::map<std::string, CarteCampus> nouvelles;
+        for (auto& carte : cartes) {
+            const std::string id = carte.id();
+            if (carte.solde() > plafonds_.soldeMax()) {
+                throw PlafondDepasse{};
+            }
+            if (!nouvelles.emplace(id, std::move(carte)).second) {
+                throw ErreurRestauration{"identifiant de carte en double : " + id};
+            }
+        }
+        for (const auto& operation : operations) {
+            if (nouvelles.find(operation.carteId()) == nouvelles.end()) {
+                throw ErreurRestauration{"operation sur une carte inconnue : " + operation.carteId()};
+            }
+        }
+        int plusGrand = 0;
+        for (const auto& paire : nouvelles) {
+            const std::string& id = paire.first;
+            if (id.size() > 1 && id[0] == 'C') {
+                int n = 0;
+                const auto resultat = std::from_chars(id.data() + 1, id.data() + id.size(), n);
+                if (resultat.ec == std::errc{} && n > plusGrand) {
+                    plusGrand = n;
+                }
+            }
+        }
+        cartes_ = std::move(nouvelles);
+        historique_ = std::move(operations);
+        prochain_ = plusGrand + 1;
     }
 
     [[nodiscard]] std::vector<Operation> historiqueDe(const std::string& id) const {
