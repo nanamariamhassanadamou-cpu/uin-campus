@@ -7,6 +7,11 @@
 #include <uincampus/restauration/montant.hpp>
 #include <uincampus/restauration/erreurs.hpp>
 #include <uincampus/restauration/carte_campus.hpp>
+#include <uincampus/restauration/moyen_paiement.hpp>
+#include <uincampus/restauration/plafonds.hpp>
+#include <uincampus/restauration/service_restauration.hpp>
+#include <uincampus/restauration/tarif.hpp>
+#include <uincampus/restauration/types.hpp>
 
 namespace {
 
@@ -30,6 +35,11 @@ int main() {
     using uin::restauration::Montant;
     using uin::restauration::CarteBloquee;
         using uin::restauration::CarteCampus;
+            using uin::restauration::Especes;
+    using uin::restauration::Plafonds;
+    using uin::restauration::ServiceRestauration;
+    using uin::restauration::Tarif;
+    using uin::restauration::TypeUsager;
     using uin::restauration::ErreurRestauration;
     using uin::restauration::PlafondDepasse;
     using uin::restauration::SoldeInsuffisant;
@@ -121,6 +131,73 @@ int main() {
             throw PlafondDepasse{};
         } catch (const ErreurRestauration& e) {
             return std::string{e.what()} == "plafond dépassé";
+        }
+        return false;
+    });
+        const auto creerService = [] {
+        return ServiceRestauration{Tarif{Montant{200}, Montant{300}, Montant{500}},
+                                   Plafonds{Montant{10000}, 2}};
+    };
+
+    verifier("Service : recharger 1000 puis payer (etudiant 200) -> solde 800", [&] {
+        auto service = creerService();
+        const auto carte = service.associer("MAT100");
+        service.recharger(carte.id(), Montant{1000}, Especes{}, "2026-12-19");
+        service.payer(carte.id(), TypeUsager::Etudiant, "2026-12-19");
+        const auto trouvee = service.trouver(carte.id());
+        return trouvee.has_value() && trouvee->solde() == Montant{800} &&
+               service.historiqueDe(carte.id()).size() == 2;
+    });
+
+    verifier("Service : paiement refuse (100 < 200), carte et historique inchanges", [&] {
+        auto service = creerService();
+        const auto carte = service.associer("MAT101");
+        service.recharger(carte.id(), Montant{100}, Especes{}, "2026-12-19");
+        try {
+            service.payer(carte.id(), TypeUsager::Etudiant, "2026-12-19");
+        } catch (const SoldeInsuffisant&) {
+            const auto trouvee = service.trouver(carte.id());
+            return trouvee.has_value() && trouvee->solde() == Montant{100} &&
+                   trouvee->repasAujourdhui() == 0 &&
+                   service.historiqueDe(carte.id()).size() == 1;
+        }
+        return false;
+    });
+
+    verifier("ERREUR : carte inconnue refusee par le service", [&] {
+        auto service = creerService();
+        try {
+            service.payer("C999", TypeUsager::Etudiant, "2026-12-19");
+        } catch (const ErreurRestauration&) {
+            return true;
+        }
+        return false;
+    });
+
+    verifier("LIMITE : 2 repas/jour OK, le 3e refuse, OK apres nouvelleJournee", [&] {
+        auto service = creerService();
+        const auto carte = service.associer("MAT102");
+        service.recharger(carte.id(), Montant{2000}, Especes{}, "2026-12-19");
+        service.payer(carte.id(), TypeUsager::Etudiant, "2026-12-19");
+        service.payer(carte.id(), TypeUsager::Etudiant, "2026-12-19");
+        bool refuse = false;
+        try {
+            service.payer(carte.id(), TypeUsager::Etudiant, "2026-12-19");
+        } catch (const PlafondDepasse&) {
+            refuse = true;
+        }
+        service.nouvelleJournee();
+        service.payer(carte.id(), TypeUsager::Etudiant, "2026-12-20");
+        return refuse;
+    });
+
+    verifier("ERREUR : deux cartes pour le meme matricule refusees", [&] {
+        auto service = creerService();
+        [[maybe_unused]] const auto premiere = service.associer("MAT103");
+        try {
+            [[maybe_unused]] const auto seconde = service.associer("MAT103");
+        } catch (const ErreurRestauration&) {
+            return true;
         }
         return false;
     });
