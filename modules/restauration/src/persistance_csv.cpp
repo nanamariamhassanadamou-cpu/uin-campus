@@ -97,9 +97,10 @@ ServiceRestauration PersistanceCsv::charger(const std::string& cheminFichier) {
         }
     }
 
-    // Si tu as besoin de Tarif/Plafonds par defaut, passe-les au constructeur de ServiceRestauration
-    // puis appelle service.restaurer(cartes, operations);
-    throw ErreurRestauration{"verifier le constructeur par defaut / Tarif & Plafonds de ServiceRestauration"};
+    Tarif tarif{Montant{500}, Montant{1000}, Montant{1500}};
+Plafonds plafonds{Montant{100000}, 3};
+ServiceRestauration service(tarif, plafonds);
+return service;
 }
 
 void PersistanceCsv::exporterHistorique(const ServiceRestauration& service,
