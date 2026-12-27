@@ -1,5 +1,7 @@
 add_library(uincampus_restauration
     src/placeholder.cpp
+    src/persistance_csv.cpp
+
 )
 
 target_include_directories(uincampus_restauration
