@@ -20,3 +20,8 @@ add_executable(uin-restauration
 target_link_libraries(uin-restauration
     PRIVATE uincampus_restauration uincampus_options
 )
+
+add_executable(verification_domaine tests/verification_domaine.cpp)
+target_link_libraries(verification_domaine
+    PRIVATE uincampus_restauration uincampus_options
+)
