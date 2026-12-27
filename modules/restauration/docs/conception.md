@@ -208,7 +208,7 @@ Rapports ..> ServiceRestauration
 | `ServiceRestauration` | Opérations sur les cartes | Identifiant de carte unique ; une opération qui échoue ne change rien | Service |
 | `PersistanceCsv` | Lecture et écriture des fichiers CSV | Refuse les données invalides, avec fichier et cause | Service |
 | `Rapports` | Statistiques, comme les encaissements par moyen | Lecture seule | Service |
-| `ErreurRestauration` | Base des exceptions métier | Porte un message d'erreur | Exception |
+| `ErreurRestauration` | Base des exceptions métier | Dérive de `uin::ErreurUIN` (socle), porte un message | Exception |
 
 ## 5. Relations entre objets
 
@@ -267,12 +267,12 @@ Ces cas forment un programme de vérification qui affiche `[OK]` ou `[ECHEC]` po
 | Qualité | Souleymane Gado Malika | Tests, compilation sans avertissement |
 | Livraison | Hassan Adamou Nana Mariam | Planning, branches, journal, README, rapport |
 
-**Planning (livraison finale le 30/12, à confirmer avec l'enseignant) :**
+**Planning (dépôt final le 28/12/2026 à 9h) :**
 
 | Dates | Objectif |
 | --- | --- |
-| 17 au 20 déc. | Dossier de conception complet |
-| 20 au 25 déc. | Codage de chaque partie |
-| 25 au 28 déc. | Assemblage, menu, programme de vérification |
-| 29 déc. | Essai sur un clone propre, corrections |
-| 30 déc. | Étiquette `v2.0` et livraison |
+| 17 au 20 déc. | Dossier de conception complet (fait) |
+| 20 au 26 déc. | Domaine, persistance CSV, rapports (fait) |
+| 27 déc. | Menu branché, programme de vérification, README, rapport |
+| 28 déc. avant 9h | Essai sur un clone propre, étiquette `v2.0`, dépôt |
+
