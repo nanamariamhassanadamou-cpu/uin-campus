@@ -189,18 +189,19 @@ void ecrire(const fs::path& p, const std::string& t) {
     f << t;
 }
 
-void persistance(const std::string& donnees) {
+void persistance(const std::string&) {
     const fs::path tmp = fs::temp_directory_path() / "verification_domaine";
     fs::remove_all(tmp);
     fs::create_directories(tmp);
-      const std::string exemple = (tmp / "exemple_dir").string(); ecrire(fs::path(exemple) / "cartes.csv", "id;matricule;solde;bloquee;repas_aujourdhui\nC001;2504014;0;0;0\nC002;2504013;0;0;0\n");
+      const std::string exemple = (tmp / "exemple_dir").string(); ecrire(fs::path(exemple) / "cartes.csv", "id;matricule;solde;bloquee;repas_aujourdhui\nC001;2504014;0;0;0\nC002;2504013;0;1;0\n");
+      ecrire(fs::path(exemple) / "operations.csv", "carte_id;type;montant;date;moyen\nC001;recharge;1000;2026-12-28;Especes\n");
     const std::string entete = "[CARTES]\nid;matricule;solde;bloquee;repas\n";
 
     ServiceRestauration s{tarif(), plafonds()}; PersistanceCsv::charger(s, exemple);
     cas("Persistance : chargement du fichier d'exemple",
         !s.cartes().empty() && s.trouver("C001").has_value() && !s.historique().empty());
 
-    const std::string copie = (tmp / "copie.csv").string();
+    const std::string copie = (tmp / "copie_dir").string(); fs::create_directories(copie);
     PersistanceCsv::sauvegarder(s, copie);
     ServiceRestauration recopie{tarif(), plafonds()}; PersistanceCsv::charger(recopie, copie);
     cas("Persistance : aller-retour, cartes identiques",
