@@ -196,13 +196,13 @@ void persistance(const std::string& donnees) {
     const std::string exemple = donnees + "/donnees_exemple.csv";
     const std::string entete = "[CARTES]\nid;matricule;solde;bloquee;repas\n";
 
-    ServiceRestauration s = PersistanceCsv::charger(exemple);
+    ServiceRestauration s; PersistanceCsv::charger(s, exemple);
     cas("Persistance : chargement du fichier d'exemple",
         !s.cartes().empty() && s.trouver("C001").has_value() && !s.historique().empty());
 
     const std::string copie = (tmp / "copie.csv").string();
     PersistanceCsv::sauvegarder(s, copie);
-    ServiceRestauration recopie = PersistanceCsv::charger(copie);
+    ServiceRestauration recopie; PersistanceCsv::charger(recopie, copie);
     cas("Persistance : aller-retour, cartes identiques",
         recopie.cartes().size() == s.cartes().size()
             && (!s.trouver("C002").has_value() || (recopie.trouver("C002").has_value() && recopie.trouver("C002")->estBloquee())));
@@ -211,10 +211,10 @@ void persistance(const std::string& donnees) {
 
     ecrire(tmp / "neg.csv", entete + "C001;M1;-500;0;0\n");
     bool neg_rejete = false;
-    ServiceRestauration u = PersistanceCsv::charger(exemple);
+    ServiceRestauration u; PersistanceCsv::charger(u, exemple);
     const std::size_t taille_avant = u.cartes().size();
     try {
-        ServiceRestauration tente = PersistanceCsv::charger((tmp / "neg.csv").string());
+    ServiceRestauration tente; PersistanceCsv::charger(tente, (tmp / "neg.csv").string());
         // Si aucun throw : verifier qu'une carte invalide n'a pas ete chargee avec solde negatif
         const auto c = tente.trouver("C001");
         neg_rejete = !c.has_value() || c->solde().francs() >= 0;
@@ -231,7 +231,7 @@ void persistance(const std::string& donnees) {
     std::string msg;
     bool txt_leve = false;
     try {
-        (void)PersistanceCsv::charger((tmp / "txt.csv").string());
+        { ServiceRestauration tmp_srv; PersistanceCsv::charger(tmp_srv, (tmp / "txt.csv").string()); }
     } catch (const std::exception& e) {
         txt_leve = true;
         msg = e.what();
@@ -240,7 +240,7 @@ void persistance(const std::string& donnees) {
         txt_leve && (contient(msg, "abc") || contient(msg, "ligne") || !msg.empty()));
 
     cas("Persistance : fichier introuvable refuse", refuse<ErreurRestauration>([&] {
-            (void)PersistanceCsv::charger((tmp / "absent.csv").string());
+            { ServiceRestauration tmp_srv; PersistanceCsv::charger(tmp_srv, (tmp / "absent.csv").string()); }
         }));
 
     const std::string export_ = (tmp / "historique.csv").string();
