@@ -1,16 +1,16 @@
 #pragma once
 
-#include <stdexcept>
+#include <uincampus/erreurs.hpp>
 #include <string>
 
 namespace uin::restauration {
 
 /// Base de toutes les exceptions métier du module restauration.
 /// Invariant : porte toujours un message d'erreur lisible.
-class ErreurRestauration : public std::runtime_error {
+class ErreurRestauration : public uin::ErreurUIN {
 public:
     explicit ErreurRestauration(const std::string& message)
-        : std::runtime_error{message} {}
+        : uin::ErreurUIN{message} {}
 };
 
 /// Lancée quand le solde ne couvre pas le montant à débiter.

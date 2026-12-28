@@ -208,7 +208,7 @@ Rapports ..> ServiceRestauration
 | `ServiceRestauration` | Opérations sur les cartes | Identifiant de carte unique ; une opération qui échoue ne change rien | Service |
 | `PersistanceCsv` | Lecture et écriture des fichiers CSV | Refuse les données invalides, avec fichier et cause | Service |
 | `Rapports` | Statistiques, comme les encaissements par moyen | Lecture seule | Service |
-| `ErreurRestauration` | Base des exceptions métier | Porte un message d'erreur | Exception |
+| `ErreurRestauration` | Base des exceptions métier | Dérive de `uin::ErreurUIN` (socle), porte un message | Exception |
 
 ## 5. Relations entre objets
 
@@ -232,18 +232,18 @@ Rapports ..> ServiceRestauration
 ## 7. Persistance (CSV)
 
 ```text
-cartes.csv
-id;matricule;solde;bloquee;repas_aujourdhui
-C001;M12345;2500;0;1
+[CARTES]
+id;matricule;solde;bloquee;repas
+C001;M12345;4500;0;1
 C002;M67890;0;1;0
 
-operations.csv
+[OPERATIONS]
 carte_id;type;montant;date;moyen
 C001;recharge;5000;2026-12-20;MobileMoney:Nita
 C001;paiement;500;2026-12-20;Carte
 ```
 
-Séparateur point-virgule, montants en francs entiers, opérateur écrit en texte. Au chargement, toute donnée invalide (matricule vide, montant négatif, opérateur inconnu, identifiant en double) est refusée avec un message qui donne le fichier et la cause, par exemple `cartes.csv ligne 3 : montant négatif`.
+Un seul fichier CSV à séparateur point-virgule, avec une section `[CARTES]` et une section `[OPERATIONS]`, chacune avec sa ligne d'en-tête. Les montants sont des francs entiers. Au chargement, une donnée invalide (solde négatif, nombre incorrect, identifiant en double, opération sur une carte inconnue) est refusée par une erreur et le service reste inchangé. Le tarif et les plafonds sont fixés dans le code. Un fichier d'exemple est fourni : `modules/restauration/donnees/donnees_exemple.csv`.
 
 ## 8. Stratégie de test
 
@@ -267,12 +267,12 @@ Ces cas forment un programme de vérification qui affiche `[OK]` ou `[ECHEC]` po
 | Qualité | Souleymane Gado Malika | Tests, compilation sans avertissement |
 | Livraison | Hassan Adamou Nana Mariam | Planning, branches, journal, README, rapport |
 
-**Planning (livraison finale le 30/12, à confirmer avec l'enseignant) :**
+**Planning (dépôt final le 28/12/2026 à 9h) :**
 
 | Dates | Objectif |
 | --- | --- |
-| 17 au 20 déc. | Dossier de conception complet |
-| 20 au 25 déc. | Codage de chaque partie |
-| 25 au 28 déc. | Assemblage, menu, programme de vérification |
-| 29 déc. | Essai sur un clone propre, corrections |
-| 30 déc. | Étiquette `v2.0` et livraison |
+| 17 au 20 déc. | Dossier de conception complet (fait) |
+| 20 au 26 déc. | Domaine, persistance CSV, rapports (fait) |
+| 27 déc. | Menu branché, programme de vérification, README, rapport |
+| 28 déc. avant 9h | Essai sur un clone propre, étiquette `v2.0`, dépôt |
+

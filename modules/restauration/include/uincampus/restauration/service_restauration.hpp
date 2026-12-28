@@ -117,7 +117,7 @@ public:
             if (id.size() > 1 && id[0] == 'C') {
                 int n = 0;
                 const auto resultat = std::from_chars(id.data() + 1, id.data() + id.size(), n);
-                if (resultat.ec == std::errc{} && n > plusGrand) {
+                if (resultat.ec == std::errc{} && resultat.ptr == id.data() + id.size() && n > plusGrand) {
                     plusGrand = n;
                 }
             }
