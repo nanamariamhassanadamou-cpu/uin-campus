@@ -239,7 +239,8 @@ int main() {
     verifier("ERREUR : charger un fichier CSV inexistant refuse", [&] {
         try {
             [[maybe_unused]] const auto service =
-                PersistanceCsv::charger("/tmp/n_existe_pas.csv");
+                ServiceRestauration srv = creerService();
+                    PersistanceCsv::charger(srv, "/tmp/n_existe_pas.csv");
         } catch (const ErreurRestauration&) {
             return true;
         }
