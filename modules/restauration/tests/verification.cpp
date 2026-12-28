@@ -3,6 +3,8 @@
 #include <sstream>
 #include <string>
 #include <type_traits>
+#include <fstream>
+#include <iterator>
 
 #include <uincampus/restauration/montant.hpp>
 #include <uincampus/restauration/erreurs.hpp>
@@ -12,6 +14,7 @@
 #include <uincampus/restauration/service_restauration.hpp>
 #include <uincampus/restauration/tarif.hpp>
 #include <uincampus/restauration/types.hpp>
+#include <uincampus/restauration/persistance_csv.hpp>
 
 namespace {
 
@@ -37,6 +40,7 @@ int main() {
         using uin::restauration::CarteCampus;
             using uin::restauration::Especes;
     using uin::restauration::Plafonds;
+        using uin::restauration::PersistanceCsv;
     using uin::restauration::ServiceRestauration;
     using uin::restauration::Tarif;
     using uin::restauration::TypeUsager;
@@ -196,6 +200,57 @@ int main() {
         [[maybe_unused]] const auto premiere = service.associer("MAT103");
         try {
             [[maybe_unused]] const auto seconde = service.associer("MAT103");
+        } catch (const ErreurRestauration&) {
+            return true;
+        }
+        return false;
+    });
+        const auto lireFichier = [](const std::string& chemin) {
+        std::ifstream flux{chemin};
+        return std::string{std::istreambuf_iterator<char>{flux},
+                           std::istreambuf_iterator<char>{}};
+    };
+
+    verifier("CSV : sauvegarder ecrit cartes et operations au format attendu", [&] {
+        auto service = creerService();
+        const auto carte = service.associer("MAT300");
+        service.recharger(carte.id(), Montant{1000}, Especes{}, "2026-12-19");
+        service.payer(carte.id(), TypeUsager::Etudiant, "2026-12-19");
+        const std::string fichier = "/tmp/verif_sauvegarde.csv";
+        PersistanceCsv::sauvegarder(service, fichier);
+        const std::string contenu = lireFichier(fichier);
+        return contenu.find("[CARTES]") != std::string::npos &&
+               contenu.find("C001;MAT300;800;0;1") != std::string::npos &&
+               contenu.find("[OPERATIONS]") != std::string::npos &&
+               contenu.find("C001;paiement;200;2026-12-19") != std::string::npos;
+    });
+
+    verifier("CSV : exporterHistorique ecrit l'en-tete et les operations", [&] {
+        auto service = creerService();
+        const auto carte = service.associer("MAT301");
+        service.recharger(carte.id(), Montant{500}, Especes{}, "2026-12-19");
+        const std::string fichier = "/tmp/verif_historique.csv";
+        PersistanceCsv::exporterHistorique(service, carte.id(), fichier);
+        const std::string contenu = lireFichier(fichier);
+        return contenu.find("carte_id;type;montant;date;moyen") != std::string::npos &&
+               contenu.find("C001;recharge;500;2026-12-19") != std::string::npos;
+    });
+
+    verifier("ERREUR : charger un fichier CSV inexistant refuse", [&] {
+        try {
+            [[maybe_unused]] const auto service =
+                ServiceRestauration srv = creerService();
+                    PersistanceCsv::charger(srv, "/tmp/n_existe_pas.csv");
+        } catch (const ErreurRestauration&) {
+            return true;
+        }
+        return false;
+    });
+
+    verifier("ERREUR : sauvegarder dans un dossier inexistant refuse", [&] {
+        auto service = creerService();
+        try {
+            PersistanceCsv::sauvegarder(service, "/dossier_inexistant/x.csv");
         } catch (const ErreurRestauration&) {
             return true;
         }
