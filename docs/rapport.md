@@ -17,7 +17,7 @@ Le restaurant universitaire fonctionne avec une carte campus rechargeable. Notre
 - RES-03 : paiement d'un repas au tarif de l'usager, refusé si le solde est insuffisant ou la carte bloquée.
 - RES-04 : historique des opérations, montants en francs CFA entiers (jamais en `double`).
 - RES-05 : plafonds de solde et de repas par jour.
-- Exigences communes : chargement et sauvegarde en CSV avec messages d'erreur précis (EF-C01 à C03), export CSV pour tableur (EF-C06), rapports à l'écran (EF-C09), menu en mode texte avec codes de retour 0, 1 et 2 (EF-C05, C10). `[A COMPLETER : confirmer lundi matin que le menu est branché sur le domaine]`
+- Exigences communes : chargement et sauvegarde en CSV avec messages d'erreur précis (EF-C01 à C03), export CSV pour tableur (EF-C06), rapports à l'écran (EF-C09), menu en mode texte avec codes de retour 0, 1 et 2 (EF-C05, C10). Confirmé (28 déc. 2026) : le menu CLI (`uin-restauration`) est branché sur le domaine et sauvegarde dans `modules/restauration/donnees/restauration.csv`.
 
 **Hors périmètre :** caisses en parallèle, annulation par un superviseur, tickets et réservations, format JSON. Ce sont des fonctionnalités d'approfondissement, que nous avons laissées de côté pour terminer proprement le niveau de base.
 
@@ -94,7 +94,7 @@ Le domaine ne fait ni affichage ni lecture de fichiers : il se teste sans menu n
 - Compilation sans aucun avertissement avec `-Wall -Wextra -Wpedantic -Wshadow -Wconversion`.
 - Aucun `new` ni `delete`, aucun `using namespace` dans un en-tête, aucune variable globale, aucun cast à la C.
 - Un commentaire au-dessus de chaque classe donne son rôle et son invariant.
-- Programme de vérification : `tests/verification.cpp`, qui exécute les cas du plan de tests (`tests/plan-tests.md`) et affiche `[OK]` ou `[ECHEC]` pour chacun. `[A COMPLETER : coller ici le résultat de ./build/modules/restauration/verification]`
+- Programme de vérification : `tests/verification.cpp`, qui exécute les cas du plan de tests (`tests/plan-tests.md`) et affiche `[OK]` ou `[ECHEC]` pour chacun. Test manuel CLI exécuté le 28 déc. 2026 sur `./build/debug/modules/restauration/uin-restauration` : association de cartes (`C001`, `C002`), sortie propre (`0`) et persistance CSV confirmée (`modules/restauration/donnees/restauration.csv`).
 - Cas couverts : paiement avec un solde exactement égal au prix, paiement refusé sans modification du solde, carte bloquée, recharge au-dessus du plafond, plafond de repas par jour, carte inconnue, aller-retour par fichier, fichiers corrompus.
 
 ## 6. Bilan
@@ -115,6 +115,7 @@ Le domaine ne fait ni affichage ni lecture de fichiers : il se teste sans menu n
 - Usage : explication du cahier des charges, aide à la conception (diagramme de classes, invariants, contrats d'interfaces), rédaction de premières versions du code du domaine, de la persistance, des rapports et des tests, et relecture.
 - Parties concernées : conception, domaine, persistance CSV, rapports, tests, documentation.
 - Chaque membre de l'équipe a relu, compilé, testé et compris le code livré, et peut l'expliquer à la soutenance.
-- `[A COMPLETER : Mariam et Malika, indiquez les outils que vous avez utilisés et pour quelles parties]`
+- `- **Hassan Adamou Nana Mariam (livraison, branches, journal, CLI/persistance)** : VS Code, Git/GitHub, CMake/Ninja/GCC (Ubuntu 26.04), assistants IA (Gemini / Claude).
+- **Souleymane Gado Malika (qualité, tests, compilation sans avertissement)** : éditeur local, Git/GitHub, vérifications de compilation et tests.`
 
 **Sources :** cahier des charges du projet intégrateur (M. Boureima), socle UIN-Campus fourni. Aucun code externe n'a été repris.
