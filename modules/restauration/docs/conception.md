@@ -232,18 +232,18 @@ Rapports ..> ServiceRestauration
 ## 7. Persistance (CSV)
 
 ```text
-cartes.csv
-id;matricule;solde;bloquee;repas_aujourdhui
-C001;M12345;2500;0;1
+[CARTES]
+id;matricule;solde;bloquee;repas
+C001;M12345;4500;0;1
 C002;M67890;0;1;0
 
-operations.csv
+[OPERATIONS]
 carte_id;type;montant;date;moyen
 C001;recharge;5000;2026-12-20;MobileMoney:Nita
 C001;paiement;500;2026-12-20;Carte
 ```
 
-Séparateur point-virgule, montants en francs entiers, opérateur écrit en texte. Au chargement, toute donnée invalide (matricule vide, montant négatif, opérateur inconnu, identifiant en double) est refusée avec un message qui donne le fichier et la cause, par exemple `cartes.csv ligne 3 : montant négatif`.
+Un seul fichier CSV à séparateur point-virgule, avec une section `[CARTES]` et une section `[OPERATIONS]`, chacune avec sa ligne d'en-tête. Les montants sont des francs entiers. Au chargement, une donnée invalide (solde négatif, nombre incorrect, identifiant en double, opération sur une carte inconnue) est refusée par une erreur et le service reste inchangé. Le tarif et les plafonds sont fixés dans le code. Un fichier d'exemple est fourni : `modules/restauration/donnees/donnees_exemple.csv`.
 
 ## 8. Stratégie de test
 

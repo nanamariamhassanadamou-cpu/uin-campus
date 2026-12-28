@@ -14,6 +14,13 @@
 - Vérification de la compilation (`cmake --build --preset debug` réussi).
 - Synchronisation de `feat/cli-persistance` avec `main`.
 - Ajout de la saisie sécurisée dans `main.cpp` et du header `persistance_csv.hpp`.
+
+
+## Semaine 4 (22 au 28 décembre)
+- Fait : domaine terminé (Montant, CarteCampus, moyens de paiement, Operation, Tarif, Plafonds, ServiceRestauration), rapports, programme de vérification du domaine, persistance CSV et menu, plan de tests, rapport et documentation.
+- Difficultés : date de remise avancée au 28 décembre ; deux persistances écrites en parallèle (nous avons gardé celle de Mariam) ; charger() ne remplissait pas le service (corrigé par une ligne).
+- Décisions : niveau de base seulement, CSV ; JSON et fonctionnalités avancées laissés de côté.
+
 ## 2026-12-27 — Branche `feat/cli-persistence` (Module Restauration)
 
 - **Contexte** : Finalisation de la persistance CSV et de l'initialisation CLI sur `uin-campus` (`modules/restauration`).
@@ -22,3 +29,4 @@
   - `modules/restauration/src/persistance_csv.cpp` : correction de la construction de `ServiceRestauration` (`Tarif` et `Plafonds`) dans `charger()`, ajout du `return service;` pour lever l'avertissement `-Wreturn-type` et l'erreur runtime UBSan.
 - **Validation** : Compilation `debug` OK, rechargement de `modules/restauration/donnees/restauration.csv` vérifié (carte `C001`, solde `25000`, opération `recharge` conservés entre deux exécutions).
 - **Git & PR** : Commit `8d20501` poussé sur `origin/feat/cli-persistence`. Ordre de fusion retenu : PR #16 -> PR #18 -> PR #17 -> PR `feat/cli-persistence` (après resynchronisation avec `main`).
+
