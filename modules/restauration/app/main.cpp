@@ -38,7 +38,7 @@ ServiceRestauration service(tarif, plafonds);
 
 if (std::filesystem::exists(fichierDonnees)) {
     try {
-        service = PersistanceCsv::charger(fichierDonnees);
+        PersistanceCsv::charger(service, fichierDonnees);
         std::cout << "Donnees chargees depuis " << fichierDonnees << "\n";
     } catch (const ErreurRestauration& e) {
         std::cerr << "Erreur au chargement : " << e.what() << "\n";
