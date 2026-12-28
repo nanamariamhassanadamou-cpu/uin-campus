@@ -217,4 +217,3 @@ void PersistanceCsv::exporterHistorique(const ServiceRestauration& service, cons
 #include "uincampus/restauration/operation.hpp"
 #include "uincampus/restauration/service_restauration.hpp"
 
-} // namespace uin::restauration
