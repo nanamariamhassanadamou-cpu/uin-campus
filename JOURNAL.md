@@ -14,3 +14,8 @@
 - Vérification de la compilation (`cmake --build --preset debug` réussi).
 - Synchronisation de `feat/cli-persistance` avec `main`.
 - Ajout de la saisie sécurisée dans `main.cpp` et du header `persistance_csv.hpp`.
+
+## Semaine 4 (22 au 28 décembre)
+- Fait : domaine terminé (Montant, CarteCampus, moyens de paiement, Operation, Tarif, Plafonds, ServiceRestauration), rapports, programme de vérification du domaine, persistance CSV et menu, plan de tests, rapport et documentation.
+- Difficultés : date de remise avancée au 28 décembre ; deux persistances écrites en parallèle (nous avons gardé celle de Mariam) ; charger() ne remplissait pas le service (corrigé par une ligne).
+- Décisions : niveau de base seulement, CSV ; JSON et fonctionnalités avancées laissés de côté.

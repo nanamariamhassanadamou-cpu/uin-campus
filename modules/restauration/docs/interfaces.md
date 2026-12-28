@@ -31,14 +31,10 @@ avant d'être codée. Espace de noms : `uin::restauration`.
 | `ServiceRestauration` | `cartes() const`, `historique() const` | `std::vector<CarteCampus>`, `const std::vector<Operation>&` | aucune |
 | `ServiceRestauration` | `restaurer(cartes, operations)` | rien, remplace le contenu | `PlafondDepasse`, `ErreurRestauration` si doublon ou carte inconnue |
 | `CarteCampus` | `static restaurer(id, matricule, solde, bloquee, repas)` | `CarteCampus` | `ErreurRestauration` si donnees invalides |
-| `PersistanceCsv` | `charger(fichier)`, `sauvegarder(service, fichier)` | `ServiceRestauration`, rien | `ErreurRestauration` (fichier et cause) |
-| `PersistanceCsv` | `exporterHistorique(id, fichier)` | rien | `ErreurRestauration` |
-| `PersistanceJson` | `charger(fichier)`, `sauvegarder(service, fichier)` | `ServiceRestauration`, rien | `ErreurRestauration` (fichier et cause) |
+| `PersistanceCsv` | `charger(fichier)`, `sauvegarder(service, fichier)` | `ServiceRestauration`, rien | `ErreurRestauration` si le fichier est illisible ou invalide |
+| `PersistanceCsv` | `exporterHistorique(service, idCarte, fichier)` | rien | `ErreurRestauration` si le fichier ne s'ouvre pas |
 | `Rapports` | `encaissementsParMoyen(const ServiceRestauration&)` | `std::string` | aucune |
 
 Règle de garantie : toute vérification se fait avant toute modification.
 Une opération refusée laisse donc le solde inchangé.
 
-
-Persistance : le CSV (`PersistanceCsv`) est le format du niveau de base ;
-le JSON (`PersistanceJson`) est une option avec la même interface. Le domaine ne dépend d'aucun des deux.
