@@ -17,7 +17,7 @@ Le restaurant universitaire fonctionne avec une carte campus rechargeable. Notre
 - RES-03 : paiement d'un repas au tarif de l'usager, refusé si le solde est insuffisant ou la carte bloquée.
 - RES-04 : historique des opérations, montants en francs CFA entiers (jamais en `double`).
 - RES-05 : plafonds de solde et de repas par jour.
-- Exigences communes : chargement et sauvegarde en CSV (EF-C01, EF-C02), refus des données invalides par une erreur (EF-C03), export CSV de l'historique d'une carte (EF-C06), rapports (classe `Rapports`, EF-C09) et menu en mode texte avec codes de retour 0, 1 et 2 (EF-C05, EF-C10). `[A COMPLETER : Mariam, preciser les choix du menu qui sont branches]`
+- Exigences communes : chargement et sauvegarde en CSV (EF-C01, EF-C02), refus des données invalides par une erreur (EF-C03), export CSV de l'historique d'une carte (EF-C06), rapports (classe `Rapports`, EF-C09) et menu en mode texte avec codes de retour 0, 1 et 2 (EF-C05, EF-C10). Confirmé (28 déc. 2026) : le menu CLI (`uin-restauration`) est branché sur le domaine et sauvegarde dans `modules/restauration/donnees/restauration.csv` (choix 1 à 6 et 0 vérifiés).
 - Exigences communes : chargement et sauvegarde en CSV avec messages d'erreur précis (EF-C01 à C03), export CSV pour tableur (EF-C06), rapports à l'écran (EF-C09), menu en mode texte avec codes de retour 0, 1 et 2 (EF-C05, C10). Confirmé (28 déc. 2026) : le menu CLI (`uin-restauration`) est branché sur le domaine et sauvegarde dans `modules/restauration/donnees/restauration.csv`.
 
 **Hors périmètre :** caisses en parallèle, annulation par un superviseur, tickets et réservations, format JSON. Ce sont des fonctionnalités d'approfondissement, que nous avons laissées de côté pour terminer proprement le niveau de base.
@@ -142,7 +142,8 @@ Le domaine ne fait ni affichage ni lecture de fichiers : il se teste sans menu n
 - Parties concernées : conception, domaine, persistance CSV, rapports, tests, documentation.
 - Chaque membre de l'équipe a relu, compilé, testé et compris le code livré, et peut l'expliquer à la soutenance.
 
-- `[A COMPLETER : Mariam et Malika, indiquez les outils que vous avez utilisés et pour quelles parties]`
+- `- **Hassan Adamou Nana Mariam (livraison, branches, journal, CLI/persistance)** : VS Code, Git/GitHub, CMake/Ninja/GCC (Ubuntu 26.04), assistants IA (Gemini / Claude).
+- **Souleymane Gado Malika (qualité, tests, compilation sans avertissement)** : éditeur local, Git/GitHub, vérifications de compilation et tests.`
 
 - `- **Hassan Adamou Nana Mariam (livraison, branches, journal, CLI/persistance)** : VS Code, Git/GitHub, CMake/Ninja/GCC (Ubuntu 26.04), assistants IA (Gemini / Claude).
 - **Souleymane Gado Malika (qualité, tests, compilation sans avertissement)** : éditeur local, Git/GitHub, vérifications de compilation et tests.`
