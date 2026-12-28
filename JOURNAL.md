@@ -30,3 +30,9 @@
 - **Validation** : Compilation `debug` OK, rechargement de `modules/restauration/donnees/restauration.csv` vérifié (carte `C001`, solde `25000`, opération `recharge` conservés entre deux exécutions).
 - **Git & PR** : Commit `8d20501` poussé sur `origin/feat/cli-persistence`. Ordre de fusion retenu : PR #16 -> PR #18 -> PR #17 -> PR `feat/cli-persistence` (après resynchronisation avec `main`).
 
+
+## 28 décembre 2026 — Clôture module restauration (uin-campus)
+- Récupération locale de la branche de Malika (`tests/aller-retour-csv`, PR #26), alignement de `verification.cpp` sur `PersistanceCsv::charger(service, chemin)` (`3c54183`), fusion dans `main` (`8d178f7`) et suppression de la branche locale.
+- Stabilisation des fixtures de test dans `verification_domaine.cpp` : ajout de `operations.csv`, passage de `copie_dir` à `sauvegarder`/`charger`, `C002` bloqué pour l'aller-retour (`92f95df`).
+- Validation : build `debug` OK, menu interactif `uin-restauration` vérifié (paiement, historique, export CSV), `verification_domaine` à 44 cas / 0 échec.
+- État dépôt : `main` synchronisé avec `origin/main` sur `92f95df`, copie de travail propre avant cet ajout.
